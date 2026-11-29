@@ -25,12 +25,11 @@ bool Month_Transaction::loadBinary(ifstream& In){ // auto go into Wallet
     ); 
 }
 
-bool Month_Transaction::check_recurring(){ 
+bool Month_Transaction::check_recurring(){  
     bool avaiable = Date::compared(nextday, end) < 1;
-    if (!avaiable) return false;  
+    if (!avaiable && end.year != 1) return false;  
     Date today = Date::get_current_date(); 
-    avaiable = Date::compared(nextday, today); 
-    nextday.One_more_month(begin.day); 
+    avaiable = Date::compared(nextday, today) < 1; 
     return avaiable; 
 }
 
@@ -77,11 +76,11 @@ TransactionManager::TransactionManager() { // load data to WalletManager each ca
     // check whether it could add or not 
     for (int i = 0; i < RecurringData.size(); ++i){ 
         Month_Transaction month_transaction = RecurringData[i]; 
-        if (month_transaction.check_recurring()){ 
-            addTransaction(
+        if (RecurringData[i].check_recurring()){ 
+            if (addTransaction(
                 month_transaction.wallet_id, month_transaction.category_id, month_transaction.amount, 
                 month_transaction.nextday, month_transaction.note, month_transaction.type
-            ); 
+            )) RecurringData[i].nextday.One_more_month(month_transaction.begin.day); 
         }
     }
 }
@@ -129,4 +128,18 @@ bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactio
         }
     }
     return true;
+}
+
+bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end, const string& wallet_id, const string& category_id, const double& amount, const string& note, const int& type){
+    Month_Transaction new_recurrent; 
+    // return false will need to discuss 
+    new_recurrent.begin = begin; 
+    new_recurrent.end = end;
+    new_recurrent.wallet_id = wallet_id; 
+    new_recurrent.category_id = category_id; 
+    new_recurrent.amount = amount; 
+    new_recurrent.note = note; 
+    new_recurrent.type = type; 
+    RecurringData.push_back(new_recurrent); 
+    return true; 
 }

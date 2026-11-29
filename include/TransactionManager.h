@@ -9,7 +9,8 @@
 
 class Month_Transaction{
 public: // should be public for simplify 
-    Date begin, end; 
+    Date begin;
+    Date end;   // if end.year == 1 --> infinity
     string wallet_id; 
     string category_id; 
     double amount; 
@@ -38,8 +39,8 @@ public:
 class TransactionManager {
 private:
     string filePath = "data/Transaction.bin";
-    int inCount;
-    int exCount;
+    int inCount = 1;
+    int exCount = 1;
     bool accessDate();
     bool saveDate();
     DynamicArray<Transaction> TransactionData; // history of transactions 
@@ -58,5 +59,9 @@ public:
     bool getAllTransaction(DynamicArray<Transaction>& transactions, const int type);
 
     //Recurring transactions
+    // don't need ID because it doesn't pass ID to other functions, removeAt(index) --> don't need ID
+    bool addMonth_Transaction(const Date& begin, const Date& end, const string& wallet_id, const string& category_id, const double& amount, const string& note, const int& type); 
+    // delete 
+    bool deleteMonth_Transaction(); 
 };
 inline TransactionManager TM;
