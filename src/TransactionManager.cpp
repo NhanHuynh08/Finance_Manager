@@ -2,6 +2,7 @@
 // 1:INCOME 0 EXPENSE
 
 void Month_Transaction::saveBinary(ofstream& Out) const { 
+    BinaryIO::write(Out, id); 
     BinaryIO::write(Out, begin); 
     BinaryIO::write(Out, end); 
     BinaryIO::write(Out, wallet_id); 
@@ -14,6 +15,7 @@ void Month_Transaction::saveBinary(ofstream& Out) const {
 
 bool Month_Transaction::loadBinary(ifstream& In){ // auto go into Wallet
     return (
+        BinaryIO::read(In, id) && 
         BinaryIO::read(In, begin) && 
         BinaryIO::read(In, end) && 
         BinaryIO::read(In, wallet_id) && 
@@ -59,13 +61,22 @@ bool TransactionManager::loadTransactionManager(){  // picking information from 
     // loading with parameter filePath, and DynamicArray<Wallet> WalletData
     ifstream Load(filePath, ios::binary); 
     if (!Load) return false; 
-    return (BinaryIO::read(Load, TransactionData) && BinaryIO::read(Load, RecurringData)); 
+    return (
+        BinaryIO::read(Load, recurringCount) &&
+        BinaryIO::read(Load, inCount) &&
+        BinaryIO::read(Load, exCount) &&
+        BinaryIO::read(Load, TransactionData) && 
+        BinaryIO::read(Load, RecurringData)
+    ); 
 }
 
 bool TransactionManager::saveTransactionManager(){ // saving information to data/Wallet.bon (we will truncate <overwrite>)
     // saving with parameter filePath, and DynamicArray<Wallet> WalletData
     ofstream Save(filePath, ios::binary); 
     if (!Save) return false; 
+    BinaryIO::write(Save, recurringCount); 
+    BinaryIO::write(Save, inCount);
+    BinaryIO::write(Save, exCount);
     BinaryIO::write(Save, TransactionData); 
     BinaryIO::write(Save, RecurringData); 
     return true;
@@ -73,19 +84,23 @@ bool TransactionManager::saveTransactionManager(){ // saving information to data
 
 TransactionManager::TransactionManager() { // load data to WalletManager each call (run app)
     loadTransactionManager(); 
+}
+
+void TransactionManager::check_Recurring(){ 
     // check whether it could add or not 
     for (int i = 0; i < RecurringData.size(); ++i){ 
-        Month_Transaction month_transaction = RecurringData[i]; 
-        if (RecurringData[i].check_recurring()){ 
+        Month_Transaction& month_transaction = RecurringData[i]; 
+        while (month_transaction.check_recurring()){ 
             if (addTransaction(
                 month_transaction.wallet_id, month_transaction.category_id, month_transaction.amount, 
                 month_transaction.nextday, month_transaction.note, month_transaction.type
-            )) RecurringData[i].nextday.One_more_month(month_transaction.begin.day); 
+            )) month_transaction.nextday.One_more_month(month_transaction.begin.day); 
+            else break; 
         }
     }
 }
 
-TransactionManager::~TransactionManager(){ 
+TransactionManager::~TransactionManager(){  
     saveTransactionManager(); 
 }
 
@@ -131,8 +146,18 @@ bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactio
 }
 
 bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end, const string& wallet_id, const string& category_id, const double& amount, const string& note, const int& type){
+    if (
+        amount <= 0 || 
+        (type != 0 && type != 1) || 
+        (end.year != 1 && Date::compared(begin,end)) || 
+        WM.getBalance(wallet_id) == -1 || 
+        CM.findIndex(category_id, type)
+    ) return false; 
     Month_Transaction new_recurrent; 
     // return false will need to discuss 
+    string num_id = to_string(recurringCount++); 
+    while (num_id.length() < 3) num_id = '0' + num_id; 
+    new_recurrent.id = "REC" + num_id; 
     new_recurrent.begin = begin; 
     new_recurrent.end = end;
     new_recurrent.wallet_id = wallet_id; 
@@ -140,6 +165,25 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.amount = amount; 
     new_recurrent.note = note; 
     new_recurrent.type = type; 
+    new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
+    return true; 
+}
+
+bool TransactionManager::deleteMonth_Transaction(const string& id){
+    for (int i = 0; i < RecurringData.size(); ++i){ 
+        if (RecurringData[i].id == id){ 
+            RecurringData.removeAt(i); 
+            return true; 
+        }
+    }
+    return false; 
+}
+
+bool TransactionManager::getAllRecurringTransaction(DynamicArray<Month_Transaction>& recurring_transactions){ 
+    recurring_transactions.clear(); 
+    for (int i = 0; i < RecurringData.size(); ++i){ 
+        recurring_transactions.push_back(RecurringData[i]); 
+    }
     return true; 
 }
