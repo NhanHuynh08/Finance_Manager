@@ -15,12 +15,13 @@ bool Category::loadBinary(ifstream& In){
 bool CategoryManager::loadCategory(){ 
     ifstream In(filePath, ios::binary); 
     if (!In) return false; 
-    return (BinaryIO::read(In, INCcategories) && BinaryIO::read(In, EXPcategories)); 
+    return (BinaryIO::read(In, nextID) && BinaryIO::read(In, INCcategories) && BinaryIO::read(In, EXPcategories)); 
 }
 
 bool CategoryManager::saveCategory(){
     ofstream Out(filePath, ios::binary); 
     if (!Out) return false; 
+    BinaryIO::write(Out, nextID); 
     BinaryIO::write(Out, INCcategories); 
     BinaryIO::write(Out, EXPcategories); // read will be bool type 
     return true; 
@@ -75,7 +76,7 @@ bool CategoryManager::addCategory(const string& name, const int type) {
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     if (isDuplicateID(id, type)) return false;   
     list.push_back(Category(id, name, type));
-    
+    saveCategory(); 
     return true;
 }
 
@@ -87,7 +88,7 @@ bool CategoryManager::deleteCategory(const string& id, const int type) {
 
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     list.removeAt(index);
-
+    saveCategory(); 
     return true;
 }
 
@@ -97,7 +98,7 @@ bool CategoryManager::renameCategory(const string& id, const string& newName, co
     if (index == -1) return false;
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     list[index].name = newName;
-
+    saveCategory(); 
     return true;
 }
 
@@ -109,6 +110,7 @@ bool CategoryManager::updateCategory(const string& id, const double amount, cons
     int Index = findIndex(id, type);
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     list[Index].amount = amount;
+    saveCategory(); 
     return true;
 
 }

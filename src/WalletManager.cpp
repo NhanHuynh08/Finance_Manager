@@ -60,6 +60,7 @@ bool WalletManager::addWallet(const string& name, const double balance){
     w.id = this->generateID(); 
     w.balance = balance; 
     WalletData.push_back(w); 
+    saveWallets(); 
     return true; 
 }
 
@@ -68,6 +69,7 @@ bool WalletManager::deleteWallet(const string& id){
     for (int i = 0; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
             WalletData.removeAt(i);  
+            saveWallets(); 
             return true; 
         }
     }
@@ -79,6 +81,7 @@ bool WalletManager::renameWallet(const string& id, const string& newName){ // ad
     for (int i = 0; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
             WalletData[i].name = newName; 
+            saveWallets(); 
             return true; 
         }
     }
@@ -90,6 +93,7 @@ bool WalletManager::updateBalance(const string& wallet_id, const double amount){
         if (wallet_id == WalletData[i].id){ 
             // balance > 0; 
             WalletData[i].balance = amount; 
+            saveWallets();
             return true; 
         }
     }

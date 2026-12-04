@@ -98,6 +98,7 @@ void TransactionManager::check_Recurring(){
             else break; 
         }
     }
+    saveTransactionManager(); 
 }
 
 TransactionManager::~TransactionManager(){  
@@ -126,7 +127,7 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     ts.note = note;
     ts.type = type;
     TransactionData.push_back(ts);
-
+    saveTransactionManager(); 
     double total= (type==1)?(WM.getBalance(wallet_id) + amount):(WM.getBalance(wallet_id) - amount);
     
     return WM.updateBalance(wallet_id,total)
@@ -167,6 +168,7 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.type = type; 
     new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
+    saveTransactionManager(); 
     return true; 
 }
 
@@ -174,6 +176,7 @@ bool TransactionManager::deleteMonth_Transaction(const string& id){
     for (int i = 0; i < RecurringData.size(); ++i){ 
         if (RecurringData[i].id == id){ 
             RecurringData.removeAt(i); 
+            saveTransactionManager(); 
             return true; 
         }
     }
