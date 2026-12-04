@@ -12,6 +12,8 @@ struct Date {
         std::cout << day << '-' << month << '-' << year;
     }
 }; 
+
+
 //Tran Tra Khoi Nguyen
 
 template <typename T>

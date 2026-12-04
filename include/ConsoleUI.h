@@ -37,5 +37,8 @@ public:
     void newCategory(int type); // 1 - category menu, 2 - dashboard
     void deleteCategory(DynamicArray<Category>& category_list, int type); // 1 - category menu, 2 - dashboard
     void renameCategory(DynamicArray<Category>& category_list, int type); // 1 - category menu, 2 - dashboard
+    
+    void timeBasedStatistics();
+    void walletBasedStatistics();
 };
 inline ConsoleUI UI;

@@ -438,3 +438,211 @@ void ConsoleUI::categoryManagementMenu(int type) {
     }
     return;
 }
+// Statistics here 
+// Nguyen Ngoc Quynh Thi
+
+// convert Date to int for comparision
+auto dateToInt = [](const Date& d) {
+        return d.year * 10000 + d.month * 100 + d.day;
+    };
+
+void ConsoleUI::timeBasedStatistics() {
+
+    std::string title = "TIME-BASED STATISTICS";
+
+    printTitle(title);
+
+    Date startDate, endDate;
+
+    std::cout << "Enter start date (dd-mm-yyyy): ";
+    char c;
+    std::cin >> startDate.day >> c >> startDate.month >> c >> startDate.year;
+
+    std::cout << "Enter end date (dd mm yyyy): ";
+    std::cin >> endDate.day >> endDate.month >> endDate.year;
+
+    if (dateToInt(startDate) > dateToInt(endDate)) {
+        std::cout << "Invalid date range!\n";
+        return;
+    }
+
+    int start = dateToInt(startDate);
+    int end = dateToInt(endDate);
+
+    // Retrieve all transactions
+    DynamicArray<Transaction> income_list;
+    DynamicArray<Transaction> expense_list;
+
+    TM.getAllTransaction(income_list, 1); // type 1: Income
+    TM.getAllTransaction(expense_list, 0); // type 0: Expense
+
+    double totalIncome = 0;
+    double totalExpense = 0;
+
+    // Calculate total income within the selected period
+    for (int i = 0; i < income_list.size(); i++) {
+
+        int transactionDate = dateToInt(income_list[i].date);
+
+        if (transactionDate >= start && transactionDate <= end) {
+            totalIncome += income_list[i].amount;
+        }
+    }
+
+    // Calculate total expense within the selected period
+    for (int i = 0; i < expense_list.size(); i++) {
+
+        int transactionDate = dateToInt(expense_list[i].date);
+
+        if (transactionDate >= start && transactionDate <= end) {
+            totalExpense += expense_list[i].amount;
+        }
+    }
+
+    double netBalance = totalIncome - totalExpense;
+
+    std::cout << std::fixed << std::setprecision(0);
+
+    std::cout << "\n========== FINANCIAL SUMMARY ==========\n";
+
+    std::cout << "Period: ";
+    startDate.displayDate();
+    std::cout << " - ";
+    endDate.displayDate();
+
+    std::cout << "\n---------------------------------------\n";
+
+    std::cout << "Total Income : " << totalIncome << " VND\n";
+    std::cout << "Total Expense: " << totalExpense << " VND\n";
+
+    std::cout << "---------------------------------------\n";
+
+    std::cout << "Net Balance  : " << netBalance << " VND\n";
+
+    std::cout << "=======================================\n";
+
+    return;
+}
+
+// Wallet-based Statistics
+void ConsoleUI::walletBasedStatistics() {
+
+    std::string title = "WALLET-BASED STATISTICS";
+    printTitle(title);
+
+    DynamicArray<Wallet> walletList;
+    WM.getAllWallet(walletList);
+
+    if (walletList.size() == 0) {
+        std::cout << "No wallet available!\n";
+        return;
+    }
+
+    printWalletList(walletList);
+
+    int choice{};
+
+    std::cout << "Select a wallet: ";
+
+    while (true) {
+        if (std::cin >> choice &&
+            choice > 0 &&
+            choice <= walletList.size()) {
+            break;
+        }
+
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+
+        std::cout << "Invalid choice, please retry: ";
+    }
+
+    Wallet selectedWallet = walletList[choice - 1];
+
+    Date startDate, endDate;
+    char c;
+
+    std::cout << "Enter start date (dd-mm-yyyy): ";
+    std::cin >> startDate.day >> c
+             >> startDate.month >> c
+             >> startDate.year;
+
+    std::cout << "Enter end date (dd-mm-yyyy): ";
+    std::cin >> endDate.day >> c
+             >> endDate.month >> c
+             >> endDate.year;
+
+    int start = dateToInt(startDate);
+    int end = dateToInt(endDate);
+
+    if (start > end) {
+        std::cout << "Invalid date range!\n";
+        return;
+    }
+
+
+    DynamicArray<Transaction> incomeList;
+    DynamicArray<Transaction> expenseList;
+
+    TM.getAllTransaction(incomeList, 1);
+    TM.getAllTransaction(expenseList, 0);
+
+    double totalIncome = 0;
+
+    for (int i = 0; i < incomeList.size(); i++) {
+
+        Transaction& ts = incomeList[i];
+
+        int transactionDate = dateToInt(ts.date);
+
+        if (ts.wallet_id == selectedWallet.id &&
+            transactionDate >= start &&
+            transactionDate <= end) {
+
+            totalIncome += ts.amount;
+        }
+    }
+
+    // 6. Calculate total expense
+    double totalExpense = 0;
+
+    for (int i = 0; i < expenseList.size(); i++) {
+
+        Transaction& ts = expenseList[i];
+
+        int transactionDate = dateToInt(ts.date);
+
+        if (ts.wallet_id == selectedWallet.id &&
+            transactionDate >= start &&
+            transactionDate <= end) {
+
+            totalExpense += ts.amount;
+        }
+    }
+
+    double netBalance = totalIncome - totalExpense;
+    std::cout << std::fixed << std::setprecision(0);
+
+    std::cout << "\n========== WALLET SUMMARY ==========\n";
+
+    std::cout << "Wallet: " << selectedWallet.name << '\n';
+
+    std::cout << "Period: ";
+    startDate.displayDate();
+    std::cout << " - ";
+    endDate.displayDate();
+
+    std::cout << "\n------------------------------------\n";
+
+    std::cout << "Total Income : " << totalIncome << " VND\n";
+    std::cout << "Total Expense: " << totalExpense << " VND\n";
+
+    std::cout << "------------------------------------\n";
+
+    std::cout << "Net Balance  : " << netBalance << " VND\n";
+
+    std::cout << "====================================\n";
+
+    return;
+}
+
