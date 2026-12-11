@@ -646,3 +646,94 @@ void ConsoleUI::walletBasedStatistics() {
     return;
 }
 
+// Annual Income/Expense Overview
+void ConsoleUI::annualOverview() {
+
+    std::string title = "ANNUAL INCOME/EXPENSE OVERVIEW";
+    printTitle(title);
+
+    int n{};
+    std::cout << "How many years do you want to view? ";
+    while (!(std::cin >> n) || n <= 0) {
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << "Invalid number, please try again: ";
+    }
+
+    DynamicArray<int> years;
+    for (int i = 0; i < n; i++) {
+        int y{};
+        std::cout << "Enter year " << i + 1 << ": ";
+        while (true) {
+            if (std::cin >> y && y > 0) {
+                bool duplicated = false;
+                for (int j = 0; j < years.size(); j++) {
+                    if (years[j] == y) { duplicated = true; break; }
+                }
+                if (!duplicated) break;
+                std::cout << "Year already selected, please enter another: ";
+                continue;
+            }
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << "Invalid year, please retry: ";
+        }
+        years.push_back(y);
+    }
+
+
+    DynamicArray<Transaction> incomeList;
+    DynamicArray<Transaction> expenseList;
+    TM.getAllTransaction(incomeList, 1);  
+    TM.getAllTransaction(expenseList, 0); 
+
+    double grandIncome = 0;
+    double grandExpense = 0;
+
+
+    std::cout << std::fixed << std::setprecision(0);
+    std::cout << "\n" << std::string(64, '=') << '\n';
+    std::cout << std::left  << std::setw(8)  << "Year"
+              << std::right << std::setw(18) << "Total Income"
+              << std::setw(18) << "Total Expense"
+              << std::setw(20) << "Net Balance" << '\n';
+    std::cout << std::string(64, '-') << '\n';
+
+    for (int i = 0; i < years.size(); i++) {
+        double yearIncome = 0;
+        double yearExpense = 0;
+
+        for (int k = 0; k < incomeList.size(); k++) {
+            if (incomeList[k].date.year == years[i]) {
+                yearIncome += incomeList[k].amount;
+            }
+        }
+        for (int k = 0; k < expenseList.size(); k++) {
+            if (expenseList[k].date.year == years[i]) {
+                yearExpense += expenseList[k].amount;
+            }
+        }
+
+        grandIncome  += yearIncome;
+        grandExpense += yearExpense;
+
+        std::cout << std::left  << std::setw(8)  << years[i]
+                  << std::right << std::setw(18) << yearIncome
+                  << std::setw(18) << yearExpense
+                  << std::setw(20) << (yearIncome - yearExpense) << '\n';
+    }
+
+
+    if (years.size() > 1) {
+        std::cout << std::string(64, '-') << '\n';
+        std::cout << std::left  << std::setw(8)  << "TOTAL"
+                  << std::right << std::setw(18) << grandIncome
+                  << std::setw(18) << grandExpense
+                  << std::setw(20) << (grandIncome - grandExpense) << '\n';
+    }
+    std::cout << std::string(64, '=') << '\n';
+    std::cout << "(All amounts in VND)\n";
+
+    return;
+}
+

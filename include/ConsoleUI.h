@@ -40,5 +40,6 @@ public:
     
     void timeBasedStatistics();
     void walletBasedStatistics();
+    void annualOverview();
 };
 inline ConsoleUI UI;
