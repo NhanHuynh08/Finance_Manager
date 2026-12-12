@@ -150,9 +150,9 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     if (
         amount <= 0 || 
         (type != 0 && type != 1) || 
-        (end.year != 1 && Date::compared(begin,end)) || 
+        (end.year != 1 && Date::compared(begin,end)) > 0|| 
         WM.getBalance(wallet_id) == -1 || 
-        CM.findIndex(category_id, type)
+        CM.findIndex(category_id, type) == -1
     ) return false; 
     Month_Transaction new_recurrent; 
     // return false will need to discuss 
