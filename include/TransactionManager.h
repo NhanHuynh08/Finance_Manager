@@ -43,8 +43,6 @@ private:
     string filePath = "data/Transaction.bin";
     int inCount = 1;
     int exCount = 1;
-    bool accessDate();
-    bool saveDate();
     DynamicArray<Transaction> TransactionData; // history of transactions 
     DynamicArray<Month_Transaction> RecurringData; // reminder note for monthly basis transaction
     // save or load TransactionDate and then RecurringData

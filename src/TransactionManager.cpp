@@ -87,6 +87,7 @@ TransactionManager::TransactionManager() { // load data to WalletManager each ca
 }
 
 void TransactionManager::cleanRecurring(){
+    bool remove = false; 
     for (int i = 0; i < RecurringData.size(); ++i){ 
         if (
             CM.findIndex(RecurringData[i].category_id, RecurringData[i].type) == -1 || 
@@ -94,8 +95,10 @@ void TransactionManager::cleanRecurring(){
         ){ 
             RecurringData.removeAt(i); 
             --i; // remove so size - 1 therefore we need to --i for when ++i go to need elements
+            remove = true; 
         }
     }
+    if (remove) saveTransactionManager(); 
 }
 
 void TransactionManager::check_Recurring(){ 
@@ -156,7 +159,7 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
 
 // Type : 1:INCOME 0:EXPENSE     
 bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactions, int type){
-    //Transactions.clear();
+    Transactions.clear();
 
     for (int i = 0; i < TransactionData.size(); ++i){
         if(TransactionData[i].type == type){
@@ -170,7 +173,8 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     if (
         amount <= 0 || 
         (type != 0 && type != 1) || 
-        (end.year != 1 && !(begin.isValidDate() && end.isValidDate() && Date::compared(begin,end) > 0)) ||  
+        !begin.isValidDate() || 
+        (end.year != 1 && (!end.isValidDate() || Date::compared(begin,end) > 0)) ||  
         WM.getBalance(wallet_id) == -1 || 
         CM.findIndex(category_id, type) == -1
     ) return false; 
@@ -188,8 +192,7 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.type = type; 
     new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
-    TM.check_Recurring(); 
-    saveTransactionManager(); 
+    check_Recurring(); 
     return true; 
 }
 
@@ -206,6 +209,7 @@ bool TransactionManager::deleteMonth_Transaction(const string& id){
 
 bool TransactionManager::getAllRecurringTransaction(DynamicArray<Month_Transaction>& recurring_transactions){ 
     recurring_transactions.clear(); 
+    cleanRecurring(); 
     for (int i = 0; i < RecurringData.size(); ++i){ 
         recurring_transactions.push_back(RecurringData[i]); 
     }

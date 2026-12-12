@@ -16,11 +16,11 @@ public:
 };
 class WalletManager { 
 private:
+    int nextID{1}; 
     DynamicArray<Wallet> WalletData;
-    string filePath = "data/wallet.bin";
+    string filePath = "data/Wallet.bin";
     bool loadWallets();
     bool saveWallets();
-    string generateID();
 public:
     WalletManager();
 
