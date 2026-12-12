@@ -86,11 +86,25 @@ TransactionManager::TransactionManager() { // load data to WalletManager each ca
     loadTransactionManager(); 
 }
 
+void TransactionManager::cleanRecurring(){
+    for (int i = 0; i < RecurringData.size(); ++i){ 
+        if (
+            CM.findIndex(RecurringData[i].category_id, RecurringData[i].type) == -1 || 
+            WM.getBalance(RecurringData[i].wallet_id) == -1
+        ){ 
+            RecurringData.removeAt(i); 
+            --i; // remove so size - 1 therefore we need to --i for when ++i go to need elements
+        }
+    }
+}
+
 void TransactionManager::check_Recurring(){ 
+    cleanRecurring(); // đã lỡ xóa đi cái loại category_id hoặc wallet_id trước đó 
     // check whether it could add or not 
     for (int i = 0; i < RecurringData.size(); ++i){ 
         Month_Transaction& month_transaction = RecurringData[i]; 
         while (month_transaction.check_recurring()){ 
+            // có thể false bằng nhiêu cách, thiếu tiền trong các giao dịch expense trước income 
             if (addTransaction(
                 month_transaction.wallet_id, month_transaction.category_id, month_transaction.amount, 
                 month_transaction.nextday, month_transaction.note, month_transaction.type
@@ -108,7 +122,12 @@ TransactionManager::~TransactionManager(){
 
 bool TransactionManager::addTransaction(const string& wallet_id, const string& category_id, const double& amount,
                                         const Date& date, const string& note, const int type) {
-    if (amount <= 0 || ( type != 0 && type != 1) || (type == 0 && WM.getBalance(wallet_id) - amount < 0)){
+    if (
+        amount <= 0 || ( type != 0 && type != 1) || 
+        WM.getBalance(wallet_id) == -1 || 
+        CM.findIndex(category_id, type) == -1 || 
+        (type == 0 && WM.getBalance(wallet_id) - amount < 0)
+        ){
         return false;
     }
     Transaction ts;
@@ -126,12 +145,13 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     ts.date = date;
     ts.note = note;
     ts.type = type;
-    TransactionData.push_back(ts);
-    saveTransactionManager(); 
     double total= (type==1)?(WM.getBalance(wallet_id) + amount):(WM.getBalance(wallet_id) - amount);
-    
-    return WM.updateBalance(wallet_id,total)
-          &&CM.updateCategory(category_id,amount,type);
+    // check true or false before pushing to TransactionData and save to binary file
+    if( WM.updateBalance(wallet_id,total) && CM.updateCategory(category_id,amount,type)){ 
+        TransactionData.push_back(ts);
+        saveTransactionManager(); 
+        return true; 
+    }return false; 
 } 
 
 // Type : 1:INCOME 0:EXPENSE     
@@ -150,7 +170,7 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     if (
         amount <= 0 || 
         (type != 0 && type != 1) || 
-        (end.year != 1 && Date::compared(begin,end)) > 0|| 
+        (end.year != 1 && !(begin.isValidDate() && end.isValidDate() && Date::compared(begin,end) > 0)) ||  
         WM.getBalance(wallet_id) == -1 || 
         CM.findIndex(category_id, type) == -1
     ) return false; 
@@ -168,6 +188,7 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.type = type; 
     new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
+    TM.check_Recurring(); 
     saveTransactionManager(); 
     return true; 
 }

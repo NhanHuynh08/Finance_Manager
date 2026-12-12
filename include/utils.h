@@ -7,8 +7,8 @@
 #include <algorithm>
 struct Date {  // all function in struct is inline 
 private: 
-    bool LeapYear();
-    int getDay_of_Month(); 
+    bool LeapYear() const;
+    int getDay_of_Month() const;  
 public:
     int day=1;
     int month=1;
@@ -18,6 +18,7 @@ public:
     static int compared(const Date& d1, const Date& d2);
 
     static Date get_current_date();
+    bool isValidDate() const;
     //Date(int d, int m, int y) : day(d), month(m), year(y) {}
     void displayDate();
     void saveBinary(std::ofstream& Out) const;

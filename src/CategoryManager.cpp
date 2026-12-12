@@ -116,7 +116,7 @@ bool CategoryManager::updateCategory(const string& id, const double amount, cons
 }
 
 bool CategoryManager::getAllCategories(DynamicArray<Category>& categories_public, const int type) {
-    categories_public.empty();
+    categories_public.clear();
 
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     for (int i = 0; i < list.size(); i++) {

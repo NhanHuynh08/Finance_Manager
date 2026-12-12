@@ -1,13 +1,20 @@
 #include "include/utils.h" 
 
-bool Date::LeapYear(){ 
+bool Date::LeapYear() const{ 
     return (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)); 
 }
 
-int Date::getDay_of_Month(){ 
+int Date::getDay_of_Month() const{ 
     if (month == 2) return (LeapYear()) ? 29 : 28; 
     if (month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) return 31; 
     return 30; 
+}
+
+bool Date::isValidDate() const { 
+    if (month > 12 || month < 1 || year < 1) return false; 
+    int valid_date = getDay_of_Month(); 
+    return (day > 1 && day <= valid_date); 
+
 }
 
 void Date::One_more_month(const int& max_day){ 

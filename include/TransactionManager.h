@@ -14,7 +14,7 @@ public: // should be public for simplify
     Date end;   // if end.year == 1 --> infinity
     string wallet_id; 
     string category_id; 
-    double amount; 
+    double amount;  
     string note; 
     int type; 
 
@@ -51,6 +51,7 @@ private:
     //bool accessData();
     bool loadTransactionManager(); 
     bool saveTransactionManager(); 
+    void cleanRecurring(); 
 public:
     TransactionManager(); 
     // Add a new transaction (update wallet, write log of transaction)
