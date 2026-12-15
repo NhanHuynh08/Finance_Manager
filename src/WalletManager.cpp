@@ -1,4 +1,4 @@
-#include "include/WalletManager.h" 
+#include "../include/WalletManager.h" 
 bool WalletManager::loadWallets(){  // picking information from data/Wallet.bin 
     // loading with parameter filePath, and DynamicArray<Wallet> WalletData
     return true;
@@ -32,7 +32,7 @@ string WalletManager::generateID(){
     return "WAL" + to_string(max_count + 1); 
 }
 
-bool WalletManager::addWallet(const string& name, const double balance){ 
+bool WalletManager::addWallet(const string& name, const long long balance){ 
     if (name.empty()){ 
         return false; 
     }
@@ -70,7 +70,7 @@ bool WalletManager::renameWallet(const string& id, const string& newName){ // ad
     return false; 
 }
 
-bool WalletManager::updateBalance(const string& wallet_id, const double amount){ 
+bool WalletManager::updateBalance(const string& wallet_id, const long long amount){ 
     for (int i = 0; i < WalletData.size(); i++){ 
         if (wallet_id == WalletData[i].id){ 
             // balance > 0; 
@@ -82,8 +82,8 @@ bool WalletManager::updateBalance(const string& wallet_id, const double amount){
     return false; 
 }
 
-double WalletManager::getBalance(const string& wallet_id) {
-    double balance{-1};
+long long WalletManager::getBalance(const string& wallet_id) {
+    long long balance{-1};
     for (int i = 0; i < WalletData.size(); i++){ 
         if (wallet_id == WalletData[i].id){ 
             // balance > 0; 

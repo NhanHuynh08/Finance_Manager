@@ -1,5 +1,5 @@
-#include "include/CategoryManager.h"
-#include "include/utils.h"
+#include "../include/CategoryManager.h"
+#include "../include/utils.h"
 
 CategoryManager::CategoryManager() { // load data to WalletManager each call (run app)
     addCategory("Food & Drink", 0);
@@ -77,7 +77,7 @@ bool CategoryManager::renameCategory(const string& id, const string& newName, co
 }
 
     // Nguoi dung nhap Nam hoac id (nay private ma nhi), nay co gi sua sau
-bool CategoryManager::updateCategory(const string& id, const double amount, const int type){
+bool CategoryManager::updateCategory(const string& id, const long long amount, const int type){
     if (findIndex(id, type) == -1){
         return false;
     }

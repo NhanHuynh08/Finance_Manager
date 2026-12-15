@@ -26,9 +26,11 @@ public:
     // Edit category name, delete category, add new category
     void categoryManagementMenu(int type); //1-new category, 2-delete category, 3-rename category, 4-dashboard
 
+    void statisticsMenu();
     // Transaction features
     void addTransaction(int type); //1 - transaction menu, 2 - dashboard
     void transactionHistory(int type); //1 - transaction menu, 2 - dashboard
+
     // Wallet features
     void newWallet(); // 1 - wallet menu, 2 - dashboard
     void deleteWallet(DynamicArray<Wallet>& wallet_list); // 1 - wallet menu, 2 - dashboard

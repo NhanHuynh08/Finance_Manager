@@ -11,7 +11,7 @@ public:
     string id;
     string wallet_id;
     string category_id;
-    double amount;
+    long long amount;
     Date date;
     string note;
     int type;
@@ -29,7 +29,7 @@ private:
 public:
     TransactionManager() {}
     // Add a new transaction (update wallet, write log of transaction)
-    bool addTransaction(const string& wallet_id, const string& category_id, const double& amount, const Date& date, const string& note, const int type);
+    bool addTransaction(const string& wallet_id, const string& category_id, const long long& amount, const Date& date, const string& note, const int type);
 
     // Query all transactions (store results in variable transactions)
     bool getAllTransaction(DynamicArray<Transaction>& transactions, const int type);
