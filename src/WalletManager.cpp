@@ -99,8 +99,8 @@ bool WalletManager::updateBalance(const string& wallet_id, const double amount){
     return false; 
 }
 
-double WalletManager::getBalance(const string& wallet_id) {
-    double balance{-1};
+long long WalletManager::getBalance(const string& wallet_id) {
+    long long balance{-1};
     for (int i = 0; i < WalletData.size(); i++){ 
         if (wallet_id == WalletData[i].id){ 
             // balance > 0; 

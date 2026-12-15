@@ -30,7 +30,7 @@ public:
     string id;
     string wallet_id;
     string category_id;
-    double amount;
+    long long amount;
     Date date;
     string note;
     int type;

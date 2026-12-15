@@ -25,6 +25,8 @@ public:
 
     bool loadBinary(std::ifstream& In);
 }; 
+
+
 //Tran Tra Khoi Nguyen
 
 template <typename T>

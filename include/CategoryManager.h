@@ -11,6 +11,9 @@ public:
     string id;
     string name;
     int type;
+    long long amount;
+
+    Category() : id(""), name(""), amount(0), type(0) {}
     double amount;
     
     Category() : id(""), name(""), type(0), amount(0) {}
@@ -52,7 +55,7 @@ public:
     bool renameCategory(const string& id, const string& newName, const int type);
 
     // Update amount of money of a category
-    bool updateCategory(const string& id, const double amount, const int type);
+    bool updateCategory(const string& id, const long long amount, const int type);
     // Query all categories of a specific type (expense or income) up to date (store results in variable categories)
     bool getAllCategories(DynamicArray<Category>& categories_public, const int type);
 };

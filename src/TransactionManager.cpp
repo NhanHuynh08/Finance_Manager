@@ -1,4 +1,4 @@
-#include "include/TransactionManager.h"
+#include "../include/TransactionManager.h"
 // 1:INCOME 0 EXPENSE
 
 void Month_Transaction::saveBinary(ofstream& Out) const { 
@@ -151,12 +151,13 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     double lastBalanceW=WM.getBalance(wallet_id);
     double lastBalanceC=CM.getCategoryBalance(category_id,type);
     if(lastBalanceC<-0.5|| lastBalanceW<-0.5) return false;
-    double totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
-    double totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
+    long long totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
+    long long totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
     bool ok= WM.updateBalance(wallet_id,totalW)
              &&CM.updateCategory(category_id,totalC,type);
     if(ok==false) {
         WM.updateBalance(wallet_id,lastBalanceW);
+        CM.updateCategory(category_id,lastBalanceC,type);
         CM.updateCategory(category_id,lastBalanceC,type);
         return ok;
     }

@@ -9,7 +9,7 @@ using namespace std;
 class Wallet {
 public:
     string name; 
-    double balance = 0.0; 
+    long long balance = 0.0; 
     string id;
     void saveBinary(ofstream& Out) const; // having const because BinaryIO::write need const val 
     bool loadBinary(ifstream& In); // with class and struct
@@ -27,15 +27,15 @@ public:
     ~WalletManager(); 
 
     // Add a new wallet
-    bool addWallet(const string& name, const double balance);
+    bool addWallet(const string& name, const long long balance);
     // Delete a wallet
     bool deleteWallet(const string& id);
     // Edit a wallet name
     bool renameWallet(const string& id, const string& newName);
 
     // Update balance by amount
-    bool updateBalance(const string& wallet_id, const double amount);
-    double getBalance(const string& wallet_id); //-1 if wallet_id doesn't exist
+    bool updateBalance(const string& wallet_id, const long long amount);
+    long long getBalance(const string& wallet_id); //-1 if wallet_id doesn't exist
     // Query all wallets
     bool getAllWallet(DynamicArray<Wallet>& wallets);
 };
