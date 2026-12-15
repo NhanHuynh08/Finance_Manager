@@ -169,7 +169,6 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
 // Type : 1:INCOME 0:EXPENSE     
 bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactions, int type){
     Transactions.clear();
-
     for (int i = 0; i < TransactionData.size(); ++i){
         if(TransactionData[i].type == type){
             Transactions.push_back(TransactionData[i]);
