@@ -12,7 +12,6 @@ public:
     string name;
     int type;
     double amount;
-    
     Category() : id(""), name(""), type(0), amount(0) {}
 
     // amount có giá trị mặc định = 0
@@ -38,6 +37,7 @@ public:
     ~CategoryManager(); 
 
     bool isDuplicateID(const string& id, int type);
+    double getCategoryBalance(const string &category_id, const int type);
 
     void generate_ID(const string& name, Category &s);
     int findIndex(const string& id, int type);
