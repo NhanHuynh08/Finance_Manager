@@ -144,7 +144,7 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     }
     ts.wallet_id = wallet_id;
     ts.category_id = category_id;
-    ts.amount = amount;
+    ts.amount = amount; 
     ts.date = date;
     ts.note = note;
     ts.type = type;
