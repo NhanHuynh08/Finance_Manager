@@ -1,15 +1,48 @@
 #include "include/CategoryManager.h"
 #include "include/utils.h"
 
+void Category::saveBinary(ofstream& Out) const { 
+    BinaryIO::write(Out, id); 
+    BinaryIO::write(Out, name); 
+    BinaryIO::write(Out, type); 
+    BinaryIO::write(Out, amount); 
+}
+
+bool Category::loadBinary(ifstream& In){ 
+    return (BinaryIO::read(In, id) && BinaryIO::read(In, name) && BinaryIO::read(In, type) && BinaryIO::read(In, amount));
+}
+
+bool CategoryManager::loadCategory(){ 
+    ifstream In(filePath, ios::binary); 
+    if (!In) return false; 
+    return (BinaryIO::read(In, nextID) && BinaryIO::read(In, INCcategories) && BinaryIO::read(In, EXPcategories)); 
+}
+
+bool CategoryManager::saveCategory(){
+    ofstream Out(filePath, ios::binary); 
+    if (!Out) return false; 
+    BinaryIO::write(Out, nextID); 
+    BinaryIO::write(Out, INCcategories); 
+    BinaryIO::write(Out, EXPcategories); // read will be bool type 
+    return true; 
+}
+
 CategoryManager::CategoryManager() { // load data to WalletManager each call (run app)
-    addCategory("Food & Drink", 0);
-    addCategory("Housing", 0);
-    addCategory("Transportation", 0);
-    addCategory("Healthcare", 0);
-    addCategory("Lifestyle & Entertainment", 0);
-    addCategory("Salary Wage", 1);
-    addCategory("Passive Income", 1);
-    addCategory("Part-time Job", 1);
+    bool load = loadCategory(); // auto having CategoryManager
+    if (!load || (INCcategories.empty() && EXPcategories.empty())){
+        addCategory("Food & Drink", 0);
+        addCategory("Housing", 0);
+        addCategory("Transportation", 0);
+        addCategory("Healthcare", 0);
+        addCategory("Lifestyle & Entertainment", 0);
+        addCategory("Salary Wage", 1);
+        addCategory("Passive Income", 1);
+        addCategory("Part-time Job", 1);
+    }
+}
+
+CategoryManager::~CategoryManager(){
+    saveCategory();
 }
 
 string CategoryManager::generateID(int type) {
@@ -43,7 +76,7 @@ bool CategoryManager::addCategory(const string& name, const int type) {
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     if (isDuplicateID(id, type)) return false;   
     list.push_back(Category(id, name, type));
-    
+    saveCategory(); 
     return true;
 }
 
@@ -62,7 +95,7 @@ bool CategoryManager::deleteCategory(const string& id, const int type) {
 
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     list.removeAt(index);
-
+    saveCategory(); 
     return true;
 }
 
@@ -72,7 +105,7 @@ bool CategoryManager::renameCategory(const string& id, const string& newName, co
     if (index == -1) return false;
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     list[index].name = newName;
-
+    saveCategory(); 
     return true;
 }
 
@@ -84,12 +117,13 @@ bool CategoryManager::updateCategory(const string& id, const double amount, cons
     int Index = findIndex(id, type);
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     list[Index].amount = amount;
+    saveCategory(); 
     return true;
 
 }
 
 bool CategoryManager::getAllCategories(DynamicArray<Category>& categories_public, const int type) {
-    categories_public.empty();
+    categories_public.clear();
 
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     for (int i = 0; i < list.size(); i++) {
