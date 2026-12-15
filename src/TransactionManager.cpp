@@ -28,19 +28,17 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     double totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
     double totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
     bool ok= WM.updateBalance(wallet_id,totalW)
-             &&CM.updateCategory(wallet_id,totalC,type);
+             &&CM.updateCategory(category_id,totalC,type);
     if(ok==false) {
         WM.updateBalance(wallet_id,lastBalanceW);
-        CM.updateCategory(wallet_id,lastBalanceC,type);
-        return ok;
+        CM.updateCategory(category_id,lastBalanceC,type);
     }
     return ok;
 } 
 
 // Type : 1:INCOME 0:EXPENSE     
 bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactions, int type){
-    //Transactions.clear();
-
+    Transactions.clear();
     for (int i=0; i<TransactionData.size();++i){
         if(TransactionData[i].type==type){
             Transactions.push_back(TransactionData[i]);
