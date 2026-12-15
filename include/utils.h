@@ -78,15 +78,25 @@ class DynamicArray {
         currentSize--;
     }
     
-    bool empty() {
-        return currentSize==0;
-    }
     bool empty() const{
         return currentSize==0;
     }
+    T* begin() { return data;}
+    const T* begin() const { return data;}
 
     T* end() { return data+currentSize;}
     const T* end() const { return data+currentSize;}
+    void sort(){
+        for(int i = 0; i < currentSize - 1; ++i){
+            for(int j = 0; j < currentSize - 1 - i; ++j){
+                if(data[j + 1] < data[j]){
+                    T temp = data[j];
+                    data[j] = data[j + 1];
+                    data[j + 1] = temp;
+                }
+            }
+        }
+    }
     void clear(){
         delete [] data;
         capacity=20;
