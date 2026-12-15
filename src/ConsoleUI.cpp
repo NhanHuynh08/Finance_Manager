@@ -1,51 +1,124 @@
-#include "include/ConsoleUI.h"
+#include "../include/ConsoleUI.h"
 #include <iostream>
 #include <iomanip>
+#include <sstream>   // NEW: ghép chuỗi ngày
+#include <cstdlib>   // NEW: system("cls")
+
+// ===================== NEW: HÀM PHỤ LÀM ĐẸP =====================
+static const std::string GREEN = "\033[32m";
+static const std::string RED   = "\033[31m";
+static const std::string CYAN  = "\033[36m";
+static const std::string BOLD  = "\033[1m";
+static const std::string RESET = "\033[0m";
+
+void ConsoleUI::clearScreen() {
+    #ifdef _WIN32
+    system("cls");
+    #else
+    system("clear");
+    #endif
+}
+
+// 1200000 -> "1,200,000"
+static std::string formatMoney(long long n) {
+    std::string s = std::to_string(n < 0 ? -n : n);
+    for (int i = (int)s.size() - 3; i > 0; i -= 3) s.insert(i, ",");
+    return (n < 0 ? "-" : "") + s;
+}
+
+static std::string cut(const std::string& s, int w) {
+    return (int)s.size() > w ? s.substr(0, w - 2) + ".." : s;
+}
+
+static void printSep(int w1, int w2, int w3) {
+    std::cout << '+' << std::string(w1 + 2, '-')
+              << '+' << std::string(w2 + 2, '-')
+              << '+' << std::string(w3 + 2, '-') << "+\n";
+}
+// =================================================================
+
 //private:
 void ConsoleUI::printTitle(std::string& title) {
-    std::cout << string(width, '=') << '\n';
-    std::cout << title << '\n';
-    std::cout << string(width, '=') << '\n';
+    UI.clearScreen(); // NEW
+    // NEW: căn giữa tiêu đề + tô màu
+    int pad = ((int)width - (int)title.size()) / 2;
+    if (pad < 0) pad = 0;
+    std::cout << CYAN << std::string(width, '=') << '\n';
+    std::cout << std::string(pad, ' ') << BOLD << title << RESET << CYAN << '\n';
+    std::cout << std::string(width, '=') << RESET << '\n';
     return;
 }
+
+static void printBanner(const std::string& text, int w) {
+    std::string t = " " + text + " ";
+    int left  = (w - (int)t.size()) / 2;
+    int right = w - (int)t.size() - left;
+    if (left < 0) left = 0;
+    if (right < 0) right = 0;
+    std::cout << CYAN << std::string(left, '=') << t << std::string(right, '=') << RESET << '\n';
+}
+
 void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
+    // NEW: in dạng bảng
+    const int wNo = 4, wName = 20, wBal = 16;
     std::cout << "Wallet list: " << '\n';
-    cout << std::fixed << setprecision(0);
+    printSep(wNo, wName, wBal);
+    std::cout << "| " << std::left  << std::setw(wNo)   << "No"
+              << " | " << std::setw(wName) << "Wallet"
+              << " | " << std::right << std::setw(wBal) << "Balance (VND)" << " |\n";
+    printSep(wNo, wName, wBal);
     for (int i=0; i<wallet_list.size(); i++) {
-        std::cout << "   " << i+1 << ". " << wallet_list[i].name << ": " << wallet_list[i].balance << " VND" << '\n';
+        std::cout << "| " << std::right << std::setw(wNo) << i+1
+                  << " | " << std::left  << std::setw(wName) << cut(wallet_list[i].name, wName)
+                  << " | " << std::right << std::setw(wBal)  << formatMoney(wallet_list[i].balance) << " |\n";
     }
+    printSep(wNo, wName, wBal);
+    std::cout << std::left; // trả căn lề về mặc định
     return;
 }
 void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
     using namespace std;
+
+    const int wNo = 4, wName = 20, wAmt = 16;
     cout << "Category list:" << '\n';
+    printSep(wNo, wName, wAmt);
+    cout << "| " << std::left  << std::setw(wNo)   << "No"
+         << " | " << std::setw(wName) << "Category"
+         << " | " << std::right << std::setw(wAmt) << "Amount (VND)" << " |\n";
+    printSep(wNo, wName, wAmt);
     for (int i=0; i<category_list.size(); i++) {
-        std::cout << "   " << i+1 << ". " << category_list[i].name << ": " << category_list[i].amount << '\n';
+        std::cout << "| " << std::right << std::setw(wNo) << i+1
+                  << " | " << std::left  << std::setw(wName) << cut(category_list[i].name, wName)
+                  << " | " << std::right << std::setw(wAmt)  << formatMoney((long long)category_list[i].amount) << " |\n";
     }
+    printSep(wNo, wName, wAmt);
+    std::cout << std::left;
     return;
 }
 int ConsoleUI::userChoice(DynamicArray<std::string>& choices) {
+    std::cout << '\n'; // NEW
     for (int i=0; i<choices.size(); i++) {
-        cout << "[" << i+1 << "] " << choices[i] << '\n';
+        cout << "  [" << i+1 << "] " << choices[i] << '\n';
     }
-    cout << "[0] EXIT" << '\n';
+    cout << "  [0] EXIT" << '\n';
     std::cout << std::string(width, '=') << '\n';
     std::cout << "Type your choice here: ";
     int user_choice{};
     while (true) {
-        std::cin >> user_choice;
-        if (user_choice <= choices.size() && user_choice >= 0) {
+        if (std::cin >> user_choice && user_choice <= choices.size() && user_choice >= 0) {
             break;
         }
         else {
-            std::cout << "Invalid choice, please retry: ";
+            std::cin.clear();             
+            std::cin.ignore(1000, '\n');   
+            std::cout << RED << "Invalid choice, please retry: " << RESET;
         }
     }
     return user_choice;
 }
 // transaction features
 void ConsoleUI::addTransaction(int type) {
-    //get and process data
+
     DynamicArray<Wallet> wallet_list; int choice{};
     WM.getAllWallet(wallet_list);
     DynamicArray<Category> category_list;
@@ -53,7 +126,9 @@ void ConsoleUI::addTransaction(int type) {
     DynamicArray<string> choices;
     choices.push_back("Return to transaction menu");
     choices.push_back("Return to dashboard");
-    //screen
+
+    std::string title = (type==1) ? "ADD INCOME" : "ADD EXPENSE"; // NEW
+    printTitle(title);                                           // NEW
     printWalletList(wallet_list);
     std::cout << std::string(width, '-') << '\n';
     std::cout << "Select a wallet: "; 
@@ -61,9 +136,14 @@ void ConsoleUI::addTransaction(int type) {
         if (std::cin >> choice && choice<=wallet_list.size() && choice>0) {
             break;
         }
-        else std::cout << "Invalid input, please retry: ";
+        else {
+            std::cin.clear();            // NEW
+            std::cin.ignore(1000, '\n'); // NEW
+            std::cout << RED << "Invalid input, please retry: " << RESET;
+        }
     }
     std::string wallet_id = wallet_list[choice-1].id;
+    std::cout << '\n'; // NEW
     printCategoryList(category_list);
     std::cout << std::string(width, '-') << '\n';
     std::cout << "Select a category: "; 
@@ -71,20 +151,30 @@ void ConsoleUI::addTransaction(int type) {
         if (std::cin >> choice && choice<=category_list.size() && choice>0) {
             break;
         }
-        else std::cout << "Invalid input, please retry: ";
+        else {
+            std::cin.clear();          
+            std::cin.ignore(1000, '\n'); 
+            std::cout << RED << "Invalid input, please retry: " << RESET;
+        }
     }
     std::string category_id = category_list[choice-1].id;
-    double amount{}; Date date; std::string note{}; 
-    std::cout << "Amount: "; std::cin >> amount;
+    long long amount{}; Date date; std::string note{}; 
+    std::cout << std::string(width, '-') << '\n'; // NEW
+    std::cout << "Amount: ";
+    while (!(std::cin >> amount) || amount <= 0) { // NEW: chặn nhập sai số tiền
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << RED << "Invalid amount, please retry: " << RESET;
+    }
     std::cout << "Date (dd mm yyyy): "; std::cin >> date.day >> date.month >> date.year;
     std::cout << "Transaction note: "; 
     cin.ignore(100, '\n');
     getline(cin, note);
     if (TM.addTransaction(wallet_id, category_id, amount, date, note, type)) {
-        std::cout << "Added transaction successfully!" << '\n';
+        std::cout << GREEN << "Added transaction successfully!" << RESET << '\n';
     }
     else {
-        std::cout << "Transaction failed, please retry." << '\n';
+        std::cout << RED << "Transaction failed, please retry." << RESET << '\n';
     }
     int navigation = userChoice(choices);
     switch (navigation) {
@@ -97,6 +187,7 @@ void ConsoleUI::addTransaction(int type) {
     }
     return;
 }
+
 void ConsoleUI::transactionHistory(int type) {
     DynamicArray<Transaction> transaction_list;
     TM.getAllTransaction(transaction_list, type);
@@ -104,11 +195,27 @@ void ConsoleUI::transactionHistory(int type) {
     choices.push_back("Return to transaction menu");
     choices.push_back("Return to dashboard");
 
+    // NEW: in dạng bảng
+    std::string title = (type==1) ? "INCOME HISTORY" : "EXPENSE HISTORY";
+    printTitle(title);
+    const int wDate = 10, wAmt = 14, wNote = 30;
+    printSep(wDate, wAmt, wNote);
+    std::cout << "| " << std::left << std::setw(wDate) << "Date"
+              << " | " << std::right << std::setw(wAmt) << "Amount"
+              << " | " << std::left << std::setw(wNote) << "Note" << " |\n";
+    printSep(wDate, wAmt, wNote);
     for (int i=0; i<transaction_list.size(); i++) {
-        transaction_list[i].date.displayDate(); 
-        std::cout << ": " << transaction_list[i].amount << '\n'
-                  << "Note: " << transaction_list[i].note << '\n';
+        Date& d = transaction_list[i].date;
+        std::ostringstream ds; // ghép ngày thành dd/mm/yyyy
+        ds << std::setfill('0') << std::setw(2) << d.day << '/'
+           << std::setw(2) << d.month << '/' << d.year;
+        std::cout << "| " << std::left << std::setw(wDate) << ds.str()
+                  << " | " << std::right << std::setw(wAmt) << formatMoney(transaction_list[i].amount)
+                  << " | " << std::left << std::setw(wNote) << cut(transaction_list[i].note, wNote) << " |\n";
     }
+    printSep(wDate, wAmt, wNote);
+    if (transaction_list.size() == 0) std::cout << "(No transactions yet)\n";
+
     int navigation = userChoice(choices);
     switch (navigation) {
         case 1:
@@ -127,14 +234,14 @@ void ConsoleUI::newWallet() {
     choices.push_back("Return to dashboard");
     using namespace std;
     std::string wallet_name{};
-    double balance{};
+    long long balance{};
     cout << "Enter new wallet name: ";
     cin.ignore(100, '\n');
     getline(cin, wallet_name);
     cout << "Enter wallet balance: ";
     cin >> balance;
-    if (WM.addWallet(wallet_name, balance)) cout << "Wallet added successfully!" << '\n';
-    else cout << "Error: please try again!" << '\n'; 
+    if (WM.addWallet(wallet_name, balance)) cout << GREEN << "Wallet added successfully!" << RESET << '\n';
+    else cout << RED << "Error: please try again!" << RESET << '\n'; 
     int navigation = userChoice(choices);
     switch (navigation) {
         case 1:
@@ -157,10 +264,11 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
         cin >> choice;
         if (choice <= wallet_list.size() && choice > 0) {
             WM.deleteWallet(wallet_list[choice-1].id);
+            cout << GREEN << "Wallet deleted!" << RESET << '\n'; // NEW
             break;
         }
         else {
-            cout << "Invalid index, please retry: ";
+            cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     int navigation = userChoice(choices);
@@ -188,12 +296,12 @@ void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
             cin.ignore(100, '\n');
             cout << "Rename " << wallet_list[choice-1].name << " to: ";
             getline(cin, new_name);
-            cout << '\n' << new_name <<'\n';
             WM.renameWallet(wallet_list[choice-1].id, new_name);
+            cout << GREEN << "Renamed to: " << new_name << RESET << '\n'; // NEW (thay cho dòng debug cũ)
             break;
         }
         else {
-            cout << "Invalid index, please retry: ";
+            cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     int navigation = userChoice(choices);
@@ -219,6 +327,7 @@ void ConsoleUI::newCategory(int type) {
     cin.ignore(100, '\n');
     getline(cin, category_name);
     CM.addCategory(category_name, type);
+    cout << GREEN << "Added successfully!" << RESET << '\n'; // NEW
     int navigation = userChoice(choices);
     switch (navigation) {
         case 1:
@@ -242,10 +351,11 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
         cin >> choice;
         if (choice <= category_list.size() && choice > 0) {
             CM.deleteCategory(category_list[choice-1].id, type);
+            cout << GREEN << "Deleted successfully!" << RESET << '\n'; // NEW
             break;
         }
         else {
-            cout << "Invalid index, please retry: ";
+            cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     int navigation = userChoice(choices);
@@ -275,12 +385,12 @@ void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) 
             cin.ignore(100, '\n');
             getline(cin, new_name);
             if (CM.renameCategory(category_list[choice-1].id, new_name, type))
-                cout << "Renamed successfully!" << '\n';
-            else cout << "Rename unsuccessfully." << '\n';
+                cout << GREEN << "Renamed successfully!" << RESET << '\n';
+            else cout << RED << "Rename unsuccessfully." << RESET << '\n';
             break;
         }
         else {
-            cout << "Invalid index, please retry: ";
+            cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     int navigation = userChoice(choices);
@@ -297,21 +407,22 @@ void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) 
 // public:
 void ConsoleUI::displayDashBoard() {
     std::string title = "DASHBOARD";
-    DynamicArray<Wallet> wallet_list; int total_balance{};
+    DynamicArray<Wallet> wallet_list; long long total_balance{}; // FIX: int -> long long
     WM.getAllWallet(wallet_list);
     for (int i=0; i<wallet_list.size(); i++) {
         total_balance+=wallet_list[i].balance;
     }
     DynamicArray<string> choices;
     choices.push_back("Wallet Management");
-    choices.push_back("Transaction Management");
+    choices.push_back("Expense Management");
+    choices.push_back("Income Management");
     choices.push_back("Expense Category Management");
     choices.push_back("Income Source Management");
+    choices.push_back("Statistics view");
 
     printTitle(title);
-    std::cout << "Total balance: " << total_balance << '\n';
+    std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
-    std::cout << std::string(width, '-') << '\n';
     int navigation = userChoice(choices);
     int type{};
     switch (navigation) {
@@ -325,7 +436,7 @@ void ConsoleUI::displayDashBoard() {
             while (true) {
                 std::cin >> type;
                 if (type == 1 || type == 2) break;
-                std::cout << "Invalid choice, please retry: "; 
+                std::cout << RED << "Invalid choice, please retry: " << RESET; 
             }
             UI.transactionManagementMenu(type-1);
             break;
@@ -334,6 +445,9 @@ void ConsoleUI::displayDashBoard() {
             break;
         case 4:
             UI.categoryManagementMenu(1);
+            break; 
+        case 5:
+            UI.statisticsMenu();
             break;
     }
     return;
@@ -343,7 +457,7 @@ void ConsoleUI::transactionManagementMenu(int type) {
     //get and process data
     std::string transaction_type = (type==1) ? "Income" : "Expense";
     std::string title = (type==1) ? "INCOME MANAGEMENT MENU" : "EXPENSE MANAGEMENT MENU";
-    DynamicArray<Wallet> wallet_list; int total_balance{};
+    DynamicArray<Wallet> wallet_list; long long total_balance{}; // FIX: int -> long long
     WM.getAllWallet(wallet_list);
     for (int i=0; i<wallet_list.size(); i++) {
         total_balance+=wallet_list[i].balance;
@@ -354,9 +468,8 @@ void ConsoleUI::transactionManagementMenu(int type) {
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
-    std::cout << "Total balance: " << total_balance << '\n';
+    std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
-    std::cout << std::string(width, '-') << '\n';
     int navigation = userChoice(choices);
     switch (navigation) {
         case 1:
@@ -374,7 +487,7 @@ void ConsoleUI::transactionManagementMenu(int type) {
 void ConsoleUI::walletManagementMenu() {
     //get and process data
     std::string title = "WALLET MANAGEMENT MENU";
-    DynamicArray<Wallet> wallet_list; int total_balance{};
+    DynamicArray<Wallet> wallet_list; long long total_balance{};
     WM.getAllWallet(wallet_list);
     for (int i=0; i<wallet_list.size(); i++) {
         total_balance+=wallet_list[i].balance;
@@ -386,9 +499,8 @@ void ConsoleUI::walletManagementMenu() {
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
-    std::cout << "Total balance: " << total_balance << '\n';
+    std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
-    std::cout << std::string(width, '-') << '\n';
     int navigation = userChoice(choices);
     switch (navigation) {
         case 1:
@@ -412,7 +524,7 @@ void ConsoleUI::categoryManagementMenu(int type) {
     DynamicArray<Category> category_list;
     CM.getAllCategories(category_list, type);
     DynamicArray<string> choices;
-    std::string category_type = (type==1) ? "income source" : "expense source";
+    std::string category_type = (type==1) ? "income source" : "expense category"; // FIX: "expense source" -> "expense category"
     choices.push_back("Add a new " + category_type);
     choices.push_back("Delete a " + category_type);
     choices.push_back("Rename a " + category_type);
@@ -420,7 +532,6 @@ void ConsoleUI::categoryManagementMenu(int type) {
     //screen
     printTitle(title);
     printCategoryList(category_list);
-    std::cout << std::string(width, '-') << '\n';
     int navigation = userChoice(choices);
     switch (navigation) {
         case 1:
@@ -436,5 +547,370 @@ void ConsoleUI::categoryManagementMenu(int type) {
             UI.displayDashBoard();
             break;
     }
+    return;
+}
+// Statistics here 
+// Nguyen Ngoc Quynh Thi
+
+void ConsoleUI::statisticsMenu(){
+    std::string title = "STATISTICS MENU";
+    DynamicArray<string> choices;
+    choices.push_back("View time-based statistics over a certain period");
+    choices.push_back("View wallet-based statistics over a certain period");
+    choices.push_back("View annual income/expense overview"); 
+    choices.push_back("Return to dashboard");               
+    printTitle(title);
+
+    int navigation = userChoice(choices);
+    switch (navigation) {
+        case 1:
+            UI.timeBasedStatistics();
+            break;
+        case 2:
+            UI.walletBasedStatistics();
+            break;
+        case 3:
+            UI.annualOverview();
+            break;
+        case 4:
+            UI.displayDashBoard();
+            break;
+    }
+    return;
+} 
+
+// convert Date to int for comparision
+int dateToInt(const Date& d) {
+        return d.year * 10000 + d.month * 100 + d.day;
+    };
+
+void ConsoleUI::timeBasedStatistics() {
+    DynamicArray<Transaction> income_list;
+    DynamicArray<Transaction> expense_list;
+
+    TM.getAllTransaction(income_list, 1); // type 1: Income
+    TM.getAllTransaction(expense_list, 0); // type 0: Expense
+
+    DynamicArray<string> choices;
+    choices.push_back("Return to statistics menu");
+    choices.push_back("Return to dashboard");
+
+    std::string title = "TIME-BASED STATISTICS";
+    printTitle(title);
+
+    Date startDate, endDate;
+
+    std::cout << "Enter start date (dd-mm-yyyy): ";
+    char c;
+    std::cin >> startDate.day >> c >> startDate.month >> c >> startDate.year;
+
+    std::cout << "Enter end date (dd mm yyyy): ";
+    std::cin >> endDate.day >> endDate.month >> endDate.year;
+
+    if (dateToInt(startDate) > dateToInt(endDate)) {
+        std::cout << RED << "Invalid date range!\n" << RESET;
+        return;
+    }
+
+    int start = dateToInt(startDate);
+    int end = dateToInt(endDate);
+
+    long long totalIncome = 0;
+    long long totalExpense = 0;
+
+    // Calculate total income within the selected period
+    for (int i = 0; i < income_list.size(); i++) {
+
+        int transactionDate = dateToInt(income_list[i].date);
+
+        if (transactionDate >= start && transactionDate <= end) {
+            totalIncome += income_list[i].amount;
+        }
+    }
+
+    // Calculate total expense within the selected period
+    for (int i = 0; i < expense_list.size(); i++) {
+
+        int transactionDate = dateToInt(expense_list[i].date);
+
+        if (transactionDate >= start && transactionDate <= end) {
+            totalExpense += expense_list[i].amount;
+        }
+    }
+
+    long long netBalance = totalIncome - totalExpense;
+    std::cout << '\n';
+    printBanner("FINANCIAL SUMMARY", width);     // dòng trên
+
+    std::cout << "Period: ";
+    startDate.displayDate();
+    std::cout << " - ";
+    endDate.displayDate();
+    std::cout << '\n' << std::string(width, '-') << '\n';
+
+    const int labelW = 15;                       // độ dài "Total Income : "
+    const int numW   = (int)width - labelW - 4;  // 4 = độ dài " VND"
+
+    std::cout << "Total Income : " << GREEN << std::setw(numW) << formatMoney(totalIncome) << " VND" << RESET << '\n';
+    std::cout << "Total Expense: " << RED   << std::setw(numW) << formatMoney(totalExpense) << " VND" << RESET << '\n';
+
+    std::cout << std::string(width, '-') << '\n';
+
+    std::cout << "Net Balance  : " << (netBalance >= 0 ? GREEN : RED)
+              << std::setw(numW) << formatMoney(netBalance) << " VND" << RESET << '\n';
+
+    std::cout << CYAN << std::string(width, '=') << RESET << '\n';  
+
+    int navigation = userChoice(choices);
+    switch (navigation){
+         case 1:
+            UI.statisticsMenu();
+            break;
+        case 2:
+            UI.displayDashBoard();
+            break;
+
+    }
+    return;
+}
+
+// Wallet-based Statistics
+void ConsoleUI::walletBasedStatistics() {
+
+    std::string title = "WALLET-BASED STATISTICS";
+    printTitle(title);
+
+    DynamicArray<string> choices;
+    choices.push_back("Return to statistics menu");
+    choices.push_back("Return to dashboard");
+
+
+    DynamicArray<Wallet> walletList;
+    WM.getAllWallet(walletList);
+
+    if (walletList.size() == 0) {
+        std::cout << "No wallet available!\n";
+        return;
+    }
+
+    printWalletList(walletList);
+
+    int choice{};
+
+    std::cout << "Select a wallet: ";
+
+    while (true) {
+        if (std::cin >> choice &&
+            choice > 0 &&
+            choice <= walletList.size()) {
+            break;
+        }
+
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+
+        std::cout << RED << "Invalid choice, please retry: " << RESET;
+    }
+
+    Wallet selectedWallet = walletList[choice - 1];
+
+    Date startDate, endDate;
+    char c;
+
+    std::cout << "Enter start date (dd mm yyyy): ";
+    std::cin >> startDate.day >> startDate.month >> startDate.year;
+
+    std::cout << "Enter end date (dd mm yyyy): ";
+    std::cin >> endDate.day >> endDate.month >> endDate.year;
+
+    int start = dateToInt(startDate);
+    int end = dateToInt(endDate);
+
+    if (start > end) {
+        std::cout << RED << "Invalid date range!\n" << RESET;
+        return;
+    }
+
+
+    DynamicArray<Transaction> incomeList;
+    DynamicArray<Transaction> expenseList;
+
+    TM.getAllTransaction(incomeList, 1);
+    TM.getAllTransaction(expenseList, 0);
+
+    long long totalIncome = 0;
+
+    for (int i = 0; i < incomeList.size(); i++) {
+
+        Transaction& ts = incomeList[i];
+
+        int transactionDate = dateToInt(ts.date);
+
+        if (ts.wallet_id == selectedWallet.id &&
+            transactionDate >= start &&
+            transactionDate <= end) {
+
+            totalIncome += ts.amount;
+        }
+    }
+
+    // 6. Calculate total expense
+    long long totalExpense = 0;
+
+    for (int i = 0; i < expenseList.size(); i++) {
+
+        Transaction& ts = expenseList[i];
+
+        int transactionDate = dateToInt(ts.date);
+
+        if (ts.wallet_id == selectedWallet.id &&
+            transactionDate >= start &&
+            transactionDate <= end) {
+
+            totalExpense += ts.amount;
+        }
+    }
+
+    long long netBalance = totalIncome - totalExpense;
+
+        const int labelW = 15;                       // độ dài "Total Income : "
+    const int numW   = (int)width - labelW - 4;  // 4 = độ dài " VND"
+
+    std::cout << '\n';
+    
+    printBanner("WALLET SUMMARY", width);
+
+    std::cout << "Wallet: " << selectedWallet.name << '\n';
+
+    std::cout << "Period: ";
+    startDate.displayDate();
+    std::cout << " - ";
+    endDate.displayDate();
+    std::cout << '\n' << std::string(width, '-') << '\n';
+
+    std::cout << "Total Income : " << GREEN << std::setw(numW) << formatMoney(totalIncome) << " VND" << RESET << '\n';
+    std::cout << "Total Expense: " << RED   << std::setw(numW) << formatMoney(totalExpense) << " VND" << RESET << '\n';
+
+    std::cout << std::string(width, '-') << '\n';
+
+    std::cout << "Net Balance  : " << (netBalance >= 0 ? GREEN : RED)
+              << std::setw(numW) << formatMoney(netBalance) << " VND" << RESET << '\n';
+
+    std::cout << CYAN << std::string(width, '=') << RESET << '\n';
+
+    int navigation = userChoice(choices);
+    switch (navigation) {
+        case 1:
+            UI.statisticsMenu();
+            break;
+        case 2:
+            UI.displayDashBoard();
+            break;
+    }
+
+    return;
+}
+
+// Annual Income/Expense Overview
+void ConsoleUI::annualOverview() {
+
+    DynamicArray<string> choices;
+    choices.push_back("Return to statistics menu");
+    choices.push_back("Return to dashboard");
+
+    std::string title = "ANNUAL INCOME/EXPENSE OVERVIEW";
+    printTitle(title);
+
+    int n{};
+    std::cout << "How many years do you want to view? ";
+    while (!(std::cin >> n) || n <= 0) {
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << RED << "Invalid number, please try again: " << RESET;
+    }
+
+    DynamicArray<int> years;
+    for (int i = 0; i < n; i++) {
+        int y{};
+        std::cout << "Enter year " << i + 1 << ": ";
+        while (true) {
+            if (std::cin >> y && y > 0) {
+                bool duplicated = false;
+                for (int j = 0; j < years.size(); j++) {
+                    if (years[j] == y) { duplicated = true; break; }
+                }
+                if (!duplicated) break;
+                std::cout << RED << "Year already selected, please enter another: " << RESET;
+                continue;
+            }
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << RED << "Invalid year, please retry: " << RESET;
+        }
+        years.push_back(y);
+    }
+
+
+    DynamicArray<Transaction> incomeList;
+    DynamicArray<Transaction> expenseList;
+    TM.getAllTransaction(incomeList, 1);  
+    TM.getAllTransaction(expenseList, 0); 
+
+    long long grandIncome = 0;
+    long long grandExpense = 0;
+
+
+    std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
+    std::cout << BOLD << std::left  << std::setw(8)  << "Year"
+              << std::right << std::setw(18) << "Total Income"
+              << std::setw(18) << "Total Expense"
+              << std::setw(20) << "Net Balance" << RESET << '\n';
+    std::cout << std::string(64, '-') << '\n';
+
+    for (int i = 0; i < years.size(); i++) {
+        long long yearIncome = 0;
+        long long yearExpense = 0;
+
+        for (int k = 0; k < incomeList.size(); k++) {
+            if (incomeList[k].date.year == years[i]) {
+                yearIncome += incomeList[k].amount;
+            }
+        }
+        for (int k = 0; k < expenseList.size(); k++) {
+            if (expenseList[k].date.year == years[i]) {
+                yearExpense += expenseList[k].amount;
+            }
+        }
+
+        grandIncome  += yearIncome;
+        grandExpense += yearExpense;
+
+        std::cout << std::left  << std::setw(8)  << years[i]
+                  << std::right << std::setw(18) << formatMoney(yearIncome)
+                  << std::setw(18) << formatMoney(yearExpense)
+                  << std::setw(20) << formatMoney(yearIncome - yearExpense) << '\n';
+    }
+
+
+    if (years.size() > 1) {
+        std::cout << std::string(64, '-') << '\n';
+        std::cout << BOLD << std::left  << std::setw(8)  << "TOTAL"
+                  << std::right << std::setw(18) << formatMoney(grandIncome)
+                  << std::setw(18) << formatMoney(grandExpense)
+                  << std::setw(20) << formatMoney(grandIncome - grandExpense) << RESET << '\n';
+    }
+    std::cout << CYAN << std::string(64, '=') << RESET << '\n';
+    std::cout << "(All amounts in VND)\n";
+
+    int navigation = userChoice(choices);
+    switch (navigation) {
+        case 1:
+            UI.statisticsMenu();
+            break;
+        case 2:
+            UI.displayDashBoard();
+            break;
+    }  
+
     return;
 }
