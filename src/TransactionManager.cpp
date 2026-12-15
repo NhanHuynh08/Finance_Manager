@@ -155,6 +155,7 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     double totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
     bool ok= WM.updateBalance(wallet_id,totalW)
              &&CM.updateCategory(category_id,totalC,type);
+             &&CM.updateCategory(category_id,totalC,type);
     if(ok==false) {
         WM.updateBalance(wallet_id,lastBalanceW);
         CM.updateCategory(category_id,lastBalanceC,type);
