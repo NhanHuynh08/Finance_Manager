@@ -78,14 +78,12 @@ class DynamicArray {
         currentSize--;
     }
     
-    bool empty(){
+    bool empty() {
         return currentSize==0;
     }
-    const empty() const{
+    bool empty() const{
         return currentSize==0;
     }
-    T* begin() { return data;}
-    const T* begin() const { return data;}
 
     T* end() { return data+currentSize;}
     const T* end() const { return data+currentSize;}
