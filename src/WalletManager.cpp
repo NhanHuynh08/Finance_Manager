@@ -1,11 +1,28 @@
 #include "include/WalletManager.h" 
+
+void Wallet::saveBinary(ofstream& Out) const { 
+    BinaryIO::write(Out, name); 
+    BinaryIO::write(Out, balance); 
+    BinaryIO::write(Out, id); 
+} 
+
+bool Wallet::loadBinary(ifstream& In){ // auto go into Wallet
+    return (BinaryIO::read(In, name) && BinaryIO::read(In, balance) && BinaryIO::read(In,id)); 
+}
+
 bool WalletManager::loadWallets(){  // picking information from data/Wallet.bin 
     // loading with parameter filePath, and DynamicArray<Wallet> WalletData
-    return true;
+    ifstream Load(filePath, ios::binary); 
+    if (!Load) return false; 
+    return BinaryIO::read(Load, nextID) && BinaryIO::read(Load, WalletData); 
 }
 
 bool WalletManager::saveWallets(){ // saving information to data/Wallet.bon (we will truncate <overwrite>)
     // saving with parameter filePath, and DynamicArray<Wallet> WalletData
+    ofstream Save(filePath, ios::binary); 
+    if (!Save) return false; 
+    BinaryIO::write(Save, nextID); 
+    BinaryIO::write(Save, WalletData); 
     return true;
 }
 
@@ -13,36 +30,30 @@ WalletManager::WalletManager() { // load data to WalletManager each call (run ap
     bool load = loadWallets(); 
     if (!load || WalletData.size() == 0){ 
         addWallet("MB Bank", 1000000);  // auto having this pointer 
-        addWallet("Physical wallet", 500000);  
-        saveWallets();
+        addWallet("Physical wallet", 500000);   
     }
 }
 
-string WalletManager::generateID(){ 
-    int max_count = 0; 
-    for (int i = 0; i < WalletData.size(); i++){ 
-        const string& curID = WalletData[i].id; 
-        if (curID.rfind("WAL", 0) == 0 && curID.length() > 3){ 
-            int num = stoi(curID.substr(3)); 
-            if (num > max_count){ 
-                max_count = num; 
-            }
-        }
-    }
-    return "WAL" + to_string(max_count + 1); 
+WalletManager::~WalletManager(){ 
+    saveWallets(); 
 }
+
 
 bool WalletManager::addWallet(const string& name, const double balance){ 
-    if (name.empty()){ 
+    if (name.empty() || balance < 0){ 
         return false; 
     }
     Wallet w; 
     w.name = name; 
-    w.id = this->generateID(); 
+    w.id = "WAL"; 
+    string num = to_string(nextID++); 
+    while (num.length() < 3){ 
+        num = "0" + num; 
+    }
+    w.id += num; 
     w.balance = balance; 
     WalletData.push_back(w); 
-    // save data 
-    saveWallets();  // auto having this (WalletManager) pointer
+    saveWallets(); 
     return true; 
 }
 
@@ -50,7 +61,7 @@ bool WalletManager::addWallet(const string& name, const double balance){
 bool WalletManager::deleteWallet(const string& id){ 
     for (int i = 0; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
-            WalletData.removeAt(i); 
+            WalletData.removeAt(i);  
             saveWallets(); 
             return true; 
         }
@@ -60,6 +71,9 @@ bool WalletManager::deleteWallet(const string& id){
 
 // this.renameWallet() --> having pointer --> using this->generateID() = generateID()
 bool WalletManager::renameWallet(const string& id, const string& newName){ // add a WalletManager this having WalletData 
+    if (newName.empty()){ 
+        return false; 
+    }
     for (int i = 0; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
             WalletData[i].name = newName; 
@@ -71,11 +85,14 @@ bool WalletManager::renameWallet(const string& id, const string& newName){ // ad
 }
 
 bool WalletManager::updateBalance(const string& wallet_id, const double amount){ 
+    if (amount < 0){ 
+        return false; 
+    }
     for (int i = 0; i < WalletData.size(); i++){ 
         if (wallet_id == WalletData[i].id){ 
             // balance > 0; 
             WalletData[i].balance = amount; 
-            saveWallets(); 
+            saveWallets();
             return true; 
         }
     }
@@ -96,7 +113,7 @@ double WalletManager::getBalance(const string& wallet_id) {
 
 // Query all wallets
 bool WalletManager::getAllWallet(DynamicArray<Wallet>& wallets){ 
-    // clear
+    wallets.clear(); 
     for (int i = 0; i < WalletData.size(); i++){ 
         wallets.push_back(WalletData[i]); 
     }
