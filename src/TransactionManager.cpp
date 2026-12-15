@@ -123,7 +123,7 @@ TransactionManager::~TransactionManager(){
 }
 
 
-bool TransactionManager::addTransaction(const string& wallet_id, const string& category_id, const double& amount,
+bool TransactionManager::addTransaction(const string& wallet_id, const string& category_id, const long long& amount,
                                         const Date& date, const string& note, const int type) {
     if (
         amount <= 0 || ( type != 0 && type != 1) || 
@@ -148,11 +148,11 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     ts.date=date;
     ts.note=note;
     ts.type=type;
-    double lastBalanceW=WM.getBalance(wallet_id);
-    double lastBalanceC=CM.getCategoryBalance(category_id,type);
+    long long lastBalanceW=WM.getBalance(wallet_id);
+    long long lastBalanceC=CM.getCategoryBalance(category_id,type);
     if(lastBalanceC<-0.5|| lastBalanceW<-0.5) return false;
-    double totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
-    double totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
+    long long totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
+    long long totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
     bool ok= WM.updateBalance(wallet_id,totalW)
              &&CM.updateCategory(category_id,totalC,type);
     if(!ok) {
@@ -176,7 +176,7 @@ bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactio
     return true;
 }
 
-bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end, const string& wallet_id, const string& category_id, const double& amount, const string& note, const int& type){
+bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end, const string& wallet_id, const string& category_id, const long long& amount, const string& note, const int& type){
     if (
         amount <= 0 || 
         (type != 0 && type != 1) || 

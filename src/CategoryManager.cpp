@@ -80,7 +80,7 @@ bool CategoryManager::addCategory(const string& name, const int type) {
     return true;
 }
 
-double CategoryManager::getCategoryBalance(const string &category_id, const int type){
+long long CategoryManager::getCategoryBalance(const string &category_id, const int type){
     int index = findIndex(category_id, type);
     auto& list = (type == 0) ? EXPcategories : INCcategories;
     if (index == -1) return -1;
@@ -110,7 +110,7 @@ bool CategoryManager::renameCategory(const string& id, const string& newName, co
 }
 
     // Nguoi dung nhap Nam hoac id (nay private ma nhi), nay co gi sua sau
-bool CategoryManager::updateCategory(const string& id, const double amount, const int type){
+bool CategoryManager::updateCategory(const string& id, const long long amount, const int type){
     if (findIndex(id, type) == -1){
         return false;
     }
