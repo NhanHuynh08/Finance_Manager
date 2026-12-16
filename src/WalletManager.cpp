@@ -28,7 +28,7 @@ bool WalletManager::saveWallets(){ // saving information to data/Wallet.bon (we 
 
 WalletManager::WalletManager() { // load data to WalletManager each call (run app)
     bool load = loadWallets(); 
-    if (!load || WalletData.size() == 0){ 
+    if (!load){ 
         addWallet("MB Bank", 1000000);  // auto having this pointer 
         addWallet("Physical wallet", 500000);   
     }

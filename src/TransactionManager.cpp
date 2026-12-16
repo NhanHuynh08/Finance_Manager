@@ -102,12 +102,24 @@ void TransactionManager::cleanRecurring(){
 }
 
 void TransactionManager::check_Recurring(){ 
-    cleanRecurring(); // đã lỡ xóa đi cái loại category_id hoặc wallet_id trước đó 
+    cleanRecurring(); // đã xóa đi cái loại category_id hoặc wallet_id trước đó 
     // check whether it could add or not 
     for (int i = 0; i < RecurringData.size(); ++i){ 
         Month_Transaction& month_transaction = RecurringData[i]; 
+        if (month_transaction.type == 0) continue; 
         while (month_transaction.check_recurring()){ 
-            // có thể false bằng nhiêu cách, thiếu tiền trong các giao dịch expense trước income 
+            if (addTransaction(
+                month_transaction.wallet_id, month_transaction.category_id, month_transaction.amount, 
+                month_transaction.nextday, month_transaction.note, month_transaction.type
+            )) month_transaction.nextday.One_more_month(month_transaction.begin.day); 
+            else break; 
+        }
+    }
+    for (int i = 0; i < RecurringData.size(); ++i){ 
+        Month_Transaction& month_transaction = RecurringData[i]; 
+        if (month_transaction.type == 1) continue; 
+        while (month_transaction.check_recurring()){ 
+            // có thể false hết tiền 
             if (addTransaction(
                 month_transaction.wallet_id, month_transaction.category_id, month_transaction.amount, 
                 month_transaction.nextday, month_transaction.note, month_transaction.type
@@ -152,7 +164,7 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     long long lastBalanceC=CM.getCategoryBalance(category_id,type);
     if(lastBalanceC<-0.5|| lastBalanceW<-0.5) return false;
     long long totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
-    long long totalC = ( type==1) ? lastBalanceC+amount:lastBalanceC-amount;
+    long long totalC = lastBalanceC+amount;
     bool ok= WM.updateBalance(wallet_id,totalW)
              &&CM.updateCategory(category_id,totalC,type);
     if(!ok) {

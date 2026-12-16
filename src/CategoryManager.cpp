@@ -29,7 +29,7 @@ bool CategoryManager::saveCategory(){
 
 CategoryManager::CategoryManager() { // load data to WalletManager each call (run app)
     bool load = loadCategory(); // auto having CategoryManager
-    if (!load || (INCcategories.empty() && EXPcategories.empty())){
+    if (!load){
         addCategory("Food & Drink", 0);
         addCategory("Housing", 0);
         addCategory("Transportation", 0);
