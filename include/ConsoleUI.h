@@ -8,6 +8,8 @@ const int width = 100;
 class ConsoleUI {
 private:
     void clearScreen();
+    void returnToDashboard();
+    void exitApp();
     void printTitle(std::string& title);
     void printWalletList(DynamicArray<Wallet>& wallet_list);
     void printCategoryList(DynamicArray<Category>& category_list);
@@ -15,7 +17,7 @@ private:
 
 public:
     ConsoleUI() {}
-    void displayDashBoard(); // 1-wallet, 2-trans, 3-category0, 4-category1
+    bool displayDashBoard(); // 1-wallet, 2-trans, 3-category0, 4-category1
 
     // Wallet -> Category -> Transaction information -> Transaction.cpp
     void transactionManagementMenu(int type); //1-new trans, 2-trans his, 3-dashboard
