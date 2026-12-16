@@ -268,7 +268,9 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
             break;
         }
         else {
-            cout << RED << "Invalid index, please retry: " << RESET;
+            cin.clear(); 
+            cin.ignore(1000, '\n');
+            cout << RED << "Invalid index, please retry: " << RESET; 
         }
     }
     int navigation = userChoice(choices);
@@ -301,6 +303,8 @@ void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
             break;
         }
         else {
+            cin.clear(); 
+            cin.ignore(1000, '\n');
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
@@ -355,6 +359,8 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
             break;
         }
         else {
+            cin.clear(); 
+            cin.ignore(1000, '\n');
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
@@ -390,6 +396,8 @@ void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) 
             break;
         }
         else {
+            cin.clear(); 
+            cin.ignore(1000, '\n');
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
