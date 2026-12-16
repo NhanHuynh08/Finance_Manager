@@ -600,9 +600,8 @@ void ConsoleUI::timeBasedStatistics() {
 
     Date startDate, endDate;
 
-    std::cout << "Enter start date (dd-mm-yyyy): ";
-    char c;
-    std::cin >> startDate.day >> c >> startDate.month >> c >> startDate.year;
+    std::cout << "Enter start date (dd mm yyyy): ";
+    std::cin >> startDate.day >> startDate.month >> startDate.year;
 
     std::cout << "Enter end date (dd mm yyyy): ";
     std::cin >> endDate.day >> endDate.month >> endDate.year;
@@ -715,8 +714,7 @@ void ConsoleUI::walletBasedStatistics() {
     Wallet selectedWallet = walletList[choice - 1];
 
     Date startDate, endDate;
-    char c;
-
+    
     std::cout << "Enter start date (dd mm yyyy): ";
     std::cin >> startDate.day >> startDate.month >> startDate.year;
 
