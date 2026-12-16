@@ -1017,3 +1017,106 @@ void ConsoleUI::annualIncomeBreakdown() {
 
     return;
 }
+
+void ConsoleUI::annualExpenseBreakdown() {
+ 
+    DynamicArray<string> choices;
+    choices.push_back("Return to statistics menu");
+    choices.push_back("Return to dashboard");
+ 
+    std::string title = "ANNUAL EXPENSE BREAKDOWN";
+    printTitle(title);
+ 
+    int n{};
+    std::cout << "How many years do you want to view? ";
+    while (!(std::cin >> n) || n <= 0) {
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << RED << "Invalid number, please try again: " << RESET;
+    }
+ 
+    DynamicArray<int> years;
+    for (int i = 0; i < n; i++) {
+        int y{};
+        std::cout << "Enter year " << i + 1 << ": ";
+        while (true) {
+            if (std::cin >> y && y >= 1500 && y <= 3000) {
+                bool duplicated = false;
+                for (int j = 0; j < years.size(); j++) {
+                    if (years[j] == y) { duplicated = true; break; }
+                }
+                if (!duplicated) break;
+                std::cout << RED << "Year already selected, please enter another: " << RESET;
+                continue;
+            }
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << RED << "Invalid year (1500 - 3000), please retry: " << RESET;
+        }
+        years.push_back(y);
+    }
+ 
+    DynamicArray<Transaction> transactionList;
+    DynamicArray<Category> categoryList;
+    TM.getAllTransaction(transactionList, 0);
+    CM.getAllCategories(categoryList, 0);
+ 
+    // total amount of each category in the selected years
+    long long total = 0;
+    for (int i = 0; i < categoryList.size(); i++) {
+        categoryList[i].amount = 0;
+    }
+    for (int i = 0; i < transactionList.size(); i++) {
+        bool selected = false;
+        for (int j = 0; j < years.size(); j++) {
+            if (transactionList[i].date.year == years[j]) selected = true;
+        }
+        if (!selected) continue;
+ 
+        total += transactionList[i].amount;
+        for (int j = 0; j < categoryList.size(); j++) {
+            if (categoryList[j].id == transactionList[i].category_id) {
+                categoryList[j].amount += transactionList[i].amount;
+            }
+        }
+    }
+ 
+    // sort tu lon den be theo amount
+    for (int i = 0; i < categoryList.size() - 1; i++) {
+        for (int j = 0; j < categoryList.size() - 1 - i; j++) {
+            if (categoryList[j].amount < categoryList[j + 1].amount) {
+                Category temp = categoryList[j];
+                categoryList[j] = categoryList[j + 1];
+                categoryList[j + 1] = temp;
+            }
+        }
+    }
+ 
+    std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
+    std::cout << BOLD << std::left << std::setw(40) << "Expense Category"
+              << std::right << std::setw(24) << "Amount" << RESET << '\n';
+    std::cout << std::string(64, '-') << '\n';
+ 
+    for (int i = 0; i < categoryList.size(); i++) {
+        std::cout << std::left << std::setw(40) << cut(categoryList[i].name, 38)
+                  << std::right << std::setw(24) << formatMoney(categoryList[i].amount) << '\n';
+    }
+ 
+    std::cout << std::string(64, '-') << '\n';
+    std::cout << BOLD << std::left << std::setw(40) << "Total Expense" << RED
+              << std::right << std::setw(24) << formatMoney(total) << RESET << '\n';
+    std::cout << CYAN << std::string(64, '=') << RESET << '\n';
+    std::cout << "(All amounts in VND)\n";
+ 
+    int navigation = userChoice(choices);
+    switch (navigation) {
+        case 1:
+            UI.statisticsMenu();
+            break;
+        case 2:
+            UI.displayDashBoard();
+            break;
+    }
+ 
+    return;
+}
