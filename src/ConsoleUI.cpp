@@ -324,7 +324,7 @@ void ConsoleUI::addRecurringTransaction(int type) {
                 break;
             }
             else {
-                std:: cout << "Invalid date! Try again!" << "\n";
+                std:: cout << RED << "Invalid date! Try again!" << "\n";
             }
         }
 
@@ -442,7 +442,7 @@ void ConsoleUI::newWallet() {
     cin.ignore(100, '\n');
     getline(cin, wallet_name);
     if (wallet_name == "0") {
-        UI.returnToDashboard();
+        UI.walletManagementMenu();
         return;
     }
     cout << "Enter wallet balance: ";
@@ -466,6 +466,7 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
         cin >> choice;
         if (choice == 0){
             UI.walletManagementMenu();
+            return;
         }
         if (choice <= wallet_list.size() && choice > 0) {
             WM.deleteWallet(wallet_list[choice-1].id);
@@ -480,7 +481,6 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
     return;
 }
 void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
-    UI.clearScreen();
     using namespace std;
     int choice{};
 
