@@ -68,3 +68,5 @@ Testing/
 .vscode/
 
 PrivateDocs/*.md
+
+data/*.bin

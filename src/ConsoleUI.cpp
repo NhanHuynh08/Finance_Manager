@@ -227,7 +227,6 @@ void ConsoleUI::transactionHistory(int type) {
     std::cerr << "Press enter to return to dashboard";
     char c;
     cin >> c;
-    cin.ignore(1000, '\n');
     return;
 }
 // Recurring transaction features
@@ -513,6 +512,8 @@ void ConsoleUI::transactionManagementMenu(int type) {
     DynamicArray<string> choices;
     choices.push_back("Add a new " + transaction_type);
     choices.push_back(transaction_type +  " history");
+    choices.push_back("Add a new monthly " + transaction_type);
+    choices.push_back("Delete a monthly " + transaction_type);
     choices.push_back("Manage " + transaction_type + ((type==1) ? " source" : " category"));
     choices.push_back("Return to dashboard");
     //screen
@@ -528,9 +529,15 @@ void ConsoleUI::transactionManagementMenu(int type) {
             UI.transactionHistory(type);
             break;
         case 3:
-            UI.categoryManagementMenu(type);
+            UI.addRecurringTransaction(type);
             break;
         case 4:
+            UI.deleteRecurringTransaction(type);
+            break;
+        case 5:
+            UI.categoryManagementMenu(type);
+            break;
+        case 6:
             UI.displayDashBoard();
             break;
         case 0:
