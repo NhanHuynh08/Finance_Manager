@@ -47,13 +47,13 @@ private:
     // save or load TransactionDate and then RecurringData
     //bool accessData();
     bool loadTransactionManager(); 
-    bool saveTransactionManager(); 
-    void cleanRecurring(); 
+    bool saveTransactionManager();  
 public:
     DynamicArray<Month_Transaction> RecurringData; // reminder note for monthly basis transaction
     TransactionManager(); 
     // Add a new transaction (update wallet, write log of transaction)
     ~TransactionManager(); 
+    void cleanRecurring();
     // check whether it could add or not (after loading all dynamic array and before UI.display)
     long long check_Recurring(); 
     

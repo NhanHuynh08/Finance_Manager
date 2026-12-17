@@ -59,19 +59,22 @@ bool WalletManager::addWallet(const string& name, const long long balance){
 }
 
 // Delete a wallet
-int WalletManager::deleteWallet(const string& id){ 
+int WalletManager::deleteWallet(const string& id, bool force){ 
     int remain_recurring{0}; 
     int i = 0; 
     for (; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
-            for (int j = 0; j < TM.RecurringData.size(); ++j){ 
-                if (id == TM.RecurringData[j].wallet_id) ++remain_recurring; 
-            }
+            if (!force){ 
+                for (int j = 0; j < TM.RecurringData.size(); ++j){ 
+                    if (id == TM.RecurringData[j].wallet_id) ++remain_recurring; 
+                }
+            } 
             break; 
         }
     }
     if (remain_recurring == 0){ 
         WalletData.removeAt(i); 
+        TM.cleanRecurring(); 
         saveWallets(); 
     }
     return remain_recurring; 

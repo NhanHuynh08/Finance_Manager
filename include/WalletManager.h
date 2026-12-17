@@ -29,7 +29,7 @@ public:
     // Add a new wallet
     bool addWallet(const string& name, const long long balance);
     // Delete a wallet
-    int deleteWallet(const string& id);
+    int deleteWallet(const string& id, bool force = false);
     // Edit a wallet name
     bool renameWallet(const string& id, const string& newName);
 

@@ -228,6 +228,7 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
     saveTransactionManager(); 
+    // thêm thành công nhớ phải check_Recurring()
     return true; 
 }
 
