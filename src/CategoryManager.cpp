@@ -99,14 +99,13 @@ int CategoryManager::deleteCategory(const string& id, const int type, bool force
         for (int i = 0; i < TM.RecurringData.size(); ++i){ 
             if (id == TM.RecurringData[i].category_id) ++remain_recurring; 
         }
+        if (remain_recurring != 0) return remain_recurring;
     } 
-    if (remain_recurring == 0){ 
-        list.removeAt(index); 
-        TM.cleanRecurring(); 
-        saveCategory(); 
-    }
+    list.removeAt(index); 
+    TM.cleanRecurring(); 
+    saveCategory(); 
     return remain_recurring;
-}
+} // return 0 if deleted successfully
 
     // Edit a category name
 bool CategoryManager::renameCategory(const string& id, const string& newName, const int type){

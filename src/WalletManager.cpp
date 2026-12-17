@@ -68,15 +68,14 @@ int WalletManager::deleteWallet(const string& id, bool force){
                 for (int j = 0; j < TM.RecurringData.size(); ++j){ 
                     if (id == TM.RecurringData[j].wallet_id) ++remain_recurring; 
                 }
+                if (remain_recurring != 0) return remain_recurring;
             } 
             break; 
         }
     }
-    if (remain_recurring == 0){ 
-        WalletData.removeAt(i); 
-        TM.cleanRecurring(); 
-        saveWallets(); 
-    }
+    WalletData.removeAt(i); 
+    TM.cleanRecurring(); 
+    saveWallets(); 
     return remain_recurring; 
 }
 
