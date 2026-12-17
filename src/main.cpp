@@ -3,7 +3,10 @@
 using namespace std;
 int main() {
     TM.check_Recurring(); 
-    UI.displayDashBoard();
-    std::cout << "Program exited successfully, have a nice day!" << '\n';
+    while (true) {
+        if (!UI.displayDashBoard()) {
+            break;
+        }
+    }
     return 0;
 }

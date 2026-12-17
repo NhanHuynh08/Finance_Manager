@@ -3,6 +3,8 @@
 #include <iomanip>
 #include <sstream>   // NEW: ghép chuỗi ngày
 #include <cstdlib>   // NEW: system("cls")
+#include <thread>
+#include <chrono>
 
 // ===================== NEW: HÀM PHỤ LÀM ĐẸP =====================
 static const std::string GREEN = "\033[32m";
@@ -17,6 +19,20 @@ void ConsoleUI::clearScreen() {
     #else
     system("clear");
     #endif
+}
+
+void ConsoleUI::returnToDashboard() {
+    std::cerr << "Returning to dashboard in ";
+    for (int i=3; i>0; --i) {
+        std::cerr << i << " ";
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+    return;
+}
+
+void ConsoleUI::exitApp() {
+    std::cerr << "Program exited successfully, have a nice day!" << '\n';
+    exit(0);
 }
 
 // 1200000 -> "1,200,000"
@@ -124,14 +140,11 @@ int ConsoleUI::userChoice(DynamicArray<std::string>& choices) {
 }
 // transaction features
 void ConsoleUI::addTransaction(int type) {
-
+    UI.clearScreen();
     DynamicArray<Wallet> wallet_list; int choice{};
     WM.getAllWallet(wallet_list);
     DynamicArray<Category> category_list;
     CM.getAllCategories(category_list, type);
-    DynamicArray<string> choices;
-    choices.push_back("Return to transaction menu");
-    choices.push_back("Return to dashboard");
 
     std::string title = (type==1) ? "ADD INCOME" : "ADD EXPENSE"; // NEW
     printTitle(title);                                           // NEW
@@ -182,24 +195,14 @@ void ConsoleUI::addTransaction(int type) {
     else {
         std::cout << RED << "Transaction failed, please retry." << RESET << '\n';
     }
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.transactionManagementMenu(type);
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 
 void ConsoleUI::transactionHistory(int type) {
+    UI.clearScreen();
     DynamicArray<Transaction> transaction_list;
     TM.getAllTransaction(transaction_list, type);
-    DynamicArray<string> choices;
-    choices.push_back("Return to transaction menu");
-    choices.push_back("Return to dashboard");
 
     // NEW: in dạng bảng
     std::string title = (type==1) ? "INCOME HISTORY" : "EXPENSE HISTORY";
@@ -221,19 +224,12 @@ void ConsoleUI::transactionHistory(int type) {
     }
     printSep(wDate, wAmt, wNote);
     if (transaction_list.size() == 0) std::cout << "(No transactions yet)\n";
-
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.transactionManagementMenu(type);
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    std::cerr << "Press enter to return to dashboard";
+    char c;
+    cin >> c;
+    cin.ignore(1000, '\n');
     return;
 }
-
 // Recurring transaction features
 void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
     std::string transaction_type = (type==1) ? "income" : "expense";
@@ -351,12 +347,8 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
     UI.displayDashBoard();
     return;
 }
-
 // Wallet features
 void ConsoleUI::newWallet() {
-    DynamicArray<std::string> choices;
-    choices.push_back("Return to wallet menu");
-    choices.push_back("Return to dashboard");
     using namespace std;
     std::string wallet_name{};
     long long balance{};
@@ -367,21 +359,10 @@ void ConsoleUI::newWallet() {
     cin >> balance;
     if (WM.addWallet(wallet_name, balance)) cout << GREEN << "Wallet added successfully!" << RESET << '\n';
     else cout << RED << "Error: please try again!" << RESET << '\n'; 
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.walletManagementMenu();
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
-    DynamicArray<std::string> choices;
-    choices.push_back("Return to wallet menu");
-    choices.push_back("Return to dashboard");
     using namespace std;
     int choice{};
     cout << "Enter wallet index to delete: ";
@@ -396,21 +377,11 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.walletManagementMenu();
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
-    DynamicArray<std::string> choices;
-    choices.push_back("Return to wallet menu");
-    choices.push_back("Return to dashboard");
+    UI.clearScreen();
     using namespace std;
     int choice{};
     cout << "Enter wallet index to rename: ";
@@ -429,22 +400,11 @@ void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.walletManagementMenu();
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 // Category features
 void ConsoleUI::newCategory(int type) {
-    DynamicArray<std::string> choices;
-    choices.push_back("Return to category menu");
-    choices.push_back("Return to dashboard");
     using namespace std;
     std::string category_name{};
     std::string category_type = (type==1) ? "income source" : "expense category";
@@ -453,21 +413,10 @@ void ConsoleUI::newCategory(int type) {
     getline(cin, category_name);
     CM.addCategory(category_name, type);
     cout << GREEN << "Added successfully!" << RESET << '\n'; // NEW
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.categoryManagementMenu(type-1);
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) {
-    DynamicArray<std::string> choices;
-    choices.push_back("Return to category menu");
-    choices.push_back("Return to dashboard");
     using namespace std;
     int choice{};
     std::string category_type = (type==1) ? "income source" : "expense category";
@@ -483,21 +432,10 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.categoryManagementMenu(type);
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) {
-    DynamicArray<std::string> choices;
-    choices.push_back("Return to category menu");
-    choices.push_back("Return to dashboard");
     using namespace std;
     int choice{};
     std::string category_type = (type==1) ? "income source" : "expense category";
@@ -518,19 +456,12 @@ void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) 
             cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.categoryManagementMenu(type);
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
+    UI.returnToDashboard();
     return;
 }
 // public:
-void ConsoleUI::displayDashBoard() {
+bool ConsoleUI::displayDashBoard() {
+    UI.clearScreen();
     std::string title = "DASHBOARD";
     DynamicArray<Wallet> wallet_list; long long total_balance{}; // FIX: int -> long long
     WM.getAllWallet(wallet_list);
@@ -541,8 +472,6 @@ void ConsoleUI::displayDashBoard() {
     choices.push_back("Wallet Management");
     choices.push_back("Expense Management");
     choices.push_back("Income Management");
-    choices.push_back("Expense Category Management");
-    choices.push_back("Income Source Management");
     choices.push_back("Statistics view");
 
     printTitle(title);
@@ -555,30 +484,24 @@ void ConsoleUI::displayDashBoard() {
             UI.walletManagementMenu();
             break;
         case 2:
-            std::cout << "[1] Expense management" << '\n'
-                      << "[2] Income management" << '\n'
-                      << "Type your choice here: ";
-            while (true) {
-                std::cin >> type;
-                if (type == 1 || type == 2) break;
-                std::cout << RED << "Invalid choice, please retry: " << RESET; 
-            }
-            UI.transactionManagementMenu(type-1);
+            type = 0; // Expense
+            UI.transactionManagementMenu(type);
             break;
         case 3:
-            UI.categoryManagementMenu(0);
+            type = 1; // Income
+            UI.transactionManagementMenu(type);
             break;
         case 4:
-            UI.categoryManagementMenu(1);
-            break; 
-        case 5:
             UI.statisticsMenu();
             break;
+        case 0:
+            UI.exitApp();
     }
-    return;
+    return true;
 }
 
 void ConsoleUI::transactionManagementMenu(int type) {
+    UI.clearScreen();
     //get and process data
     std::string transaction_type = (type==1) ? "Income" : "Expense";
     std::string title = (type==1) ? "INCOME MANAGEMENT MENU" : "EXPENSE MANAGEMENT MENU";
@@ -590,8 +513,7 @@ void ConsoleUI::transactionManagementMenu(int type) {
     DynamicArray<string> choices;
     choices.push_back("Add a new " + transaction_type);
     choices.push_back(transaction_type +  " history");
-    choices.push_back("Add a new monthly " + transaction_type);
-    choices.push_back("Delete a monthly " + transaction_type);
+    choices.push_back("Manage " + transaction_type + ((type==1) ? " source" : " category"));
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
@@ -606,18 +528,18 @@ void ConsoleUI::transactionManagementMenu(int type) {
             UI.transactionHistory(type);
             break;
         case 3:
-            UI.addRecurringTransaction(type);
+            UI.categoryManagementMenu(type);
             break;
         case 4:
-            UI.deleteRecurringTransaction(type);
-            break;
-        case 5:
             UI.displayDashBoard();
             break;
+        case 0:
+            UI.exitApp();
     }
     return;
 }
 void ConsoleUI::walletManagementMenu() {
+    UI.clearScreen();
     //get and process data
     std::string title = "WALLET MANAGEMENT MENU";
     DynamicArray<Wallet> wallet_list; long long total_balance{};
@@ -648,10 +570,13 @@ void ConsoleUI::walletManagementMenu() {
         case 4:
             UI.displayDashBoard();
             break;
+        case 0:
+            UI.exitApp();
     }
     return;
 }
 void ConsoleUI::categoryManagementMenu(int type) {
+    UI.clearScreen();
     //get and process data
     std::string title = (type==1) ? "INCOME SOURCE MANAGEMENT MENU" : "EXPENSE CATEGORY MANAGEMENT MENU";
     DynamicArray<Category> category_list;
@@ -679,6 +604,8 @@ void ConsoleUI::categoryManagementMenu(int type) {
         case 4:
             UI.displayDashBoard();
             break;
+        case 0:
+            UI.exitApp();
     }
     return;
 }
@@ -686,6 +613,7 @@ void ConsoleUI::categoryManagementMenu(int type) {
 // Nguyen Ngoc Quynh Thi
 
 void ConsoleUI::statisticsMenu(){
+    UI.clearScreen();
     std::string title = "STATISTICS MENU";
     DynamicArray<string> choices;
     choices.push_back("View time-based statistics over a certain period");
@@ -708,6 +636,8 @@ void ConsoleUI::statisticsMenu(){
         case 4:
             UI.displayDashBoard();
             break;
+        case 0:
+            UI.exitApp();
     }
     return;
 } 
@@ -718,6 +648,7 @@ int dateToInt(const Date& d) {
     };
 
 void ConsoleUI::timeBasedStatistics() {
+    UI.clearScreen();
     DynamicArray<Transaction> income_list;
     DynamicArray<Transaction> expense_list;
 
@@ -802,13 +733,15 @@ void ConsoleUI::timeBasedStatistics() {
         case 2:
             UI.displayDashBoard();
             break;
-
+        case 0:
+            UI.exitApp();
     }
     return;
 }
 
 // Wallet-based Statistics
 void ConsoleUI::walletBasedStatistics() {
+    UI.clearScreen();
 
     std::string title = "WALLET-BASED STATISTICS";
     printTitle(title);
@@ -848,7 +781,6 @@ void ConsoleUI::walletBasedStatistics() {
     Wallet selectedWallet = walletList[choice - 1];
 
     Date startDate, endDate;
-    char c;
 
     std::cout << "Enter start date (dd mm yyyy): ";
     std::cin >> startDate.day >> startDate.month >> startDate.year;
@@ -939,6 +871,8 @@ void ConsoleUI::walletBasedStatistics() {
         case 2:
             UI.displayDashBoard();
             break;
+        case 0:
+            UI.exitApp();
     }
 
     return;
@@ -946,6 +880,7 @@ void ConsoleUI::walletBasedStatistics() {
 
 // Annual Income/Expense Overview
 void ConsoleUI::annualOverview() {
+    UI.clearScreen();
 
     DynamicArray<string> choices;
     choices.push_back("Return to statistics menu");
@@ -1043,6 +978,8 @@ void ConsoleUI::annualOverview() {
         case 2:
             UI.displayDashBoard();
             break;
+        case 0:
+            UI.exitApp();
     }  
 
     return;
