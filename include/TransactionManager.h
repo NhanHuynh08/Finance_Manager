@@ -43,14 +43,14 @@ private:
     string filePath = "data/Transaction.bin";
     int inCount = 1;
     int exCount = 1;
-    DynamicArray<Transaction> TransactionData; // history of transactions 
-    DynamicArray<Month_Transaction> RecurringData; // reminder note for monthly basis transaction
+    DynamicArray<Transaction> TransactionData; // history of transactions
     // save or load TransactionDate and then RecurringData
     //bool accessData();
     bool loadTransactionManager(); 
     bool saveTransactionManager(); 
     void cleanRecurring(); 
 public:
+    DynamicArray<Month_Transaction> RecurringData; 
     TransactionManager(); 
     // Add a new transaction (update wallet, write log of transaction)
     ~TransactionManager(); 
