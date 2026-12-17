@@ -29,11 +29,17 @@ static std::string formatMoney(long long n) {
 static std::string cut(const std::string& s, int w) {
     return (int)s.size() > w ? s.substr(0, w - 2) + ".." : s;
 }
-
+static void printSepTemp(DynamicArray<int>& w) {
+    for (int i=0; i<w.size(); i++) {
+        std::cout << "+" << std::string(w[i] + 2, '-');
+    }
+    std::cout << '\n';
+}
 static void printSep(int w1, int w2, int w3) {
     std::cout << '+' << std::string(w1 + 2, '-')
               << '+' << std::string(w2 + 2, '-')
-              << '+' << std::string(w3 + 2, '-') << "+\n";
+              << '+' << std::string(w3 + 2, '-');
+    std::cout << '\n';
 }
 // =================================================================
 
@@ -227,6 +233,125 @@ void ConsoleUI::transactionHistory(int type) {
     }
     return;
 }
+
+// Recurring transaction features
+void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
+    std::string transaction_type = (type==1) ? "income" : "expense";
+    std::cout << "Monthly " << transaction_type << " list: " << '\n';
+    const int wNo = 4, wDate = 10, wAmt = 14, wNote = 30;
+
+    DynamicArray<int> sep; sep.push_back(wNo); sep.push_back(wDate); sep.push_back(wAmt); sep.push_back(wNote);
+    printSepTemp(sep);
+    std::cout << "| "  << std::left << std::setw(wNo) << "No"
+              << " | " << std::left << std::setw(wDate) << "Date"
+              << " | " << std::right << std::setw(wAmt) << "Amount"
+              << " | " << std::left << std::setw(wNote) << "Note" << " |\n";
+    printSepTemp(sep);
+    for (int i=0; i<monthly_transaction_list.size(); i++) {
+        Date& d = monthly_transaction_list[i].nextday;
+        std::ostringstream ds; // ghép ngày thành dd/mm/yyyy
+        ds << std::setfill('0') << std::setw(2) << d.day << '/'
+           << std::setw(2) << d.month << '/' << d.year;
+        std::cout << "| " << std::left << std::setw(wNo) << i+1
+                  << " | " << std::left << std::setw(wDate) << ds.str()
+                  << " | " << std::right << std::setw(wAmt) << formatMoney(monthly_transaction_list[i].amount)
+                  << " | " << std::left << std::setw(wNote) << cut(monthly_transaction_list[i].note, wNote) << " |\n";
+    }
+    printSepTemp(sep);
+    return;
+}
+void ConsoleUI::addRecurringTransaction(int type) {
+    DynamicArray<Wallet> wallet_list; int choice{};
+    WM.getAllWallet(wallet_list);
+    DynamicArray<Category> category_list;
+    CM.getAllCategories(category_list, type);
+
+    std::string transaction_type = (type==1) ? "income" : "expense";
+    std::string title = (type==1) ? "ADD MONTHLY INCOME " : "ADD MONTHLY EXPENSE"; 
+    printTitle(title);                                           
+    Date begin;
+    std::cout << "Enter date of monthly " << transaction_type << "'s begin (dd mm yyyy): "; 
+    cin >> begin.day >> begin.month >> begin.year;
+    Date end;
+    std::cout << "Enter date of monthly " << transaction_type << "'s end (dd mm yyyy): "; 
+    cin >> end.day >> end.month >> end.year;
+
+    printWalletList(wallet_list);
+    std::cout << std::string(width, '-') << '\n';
+    std::cout << "Select a wallet: "; 
+    while (true) {
+        if (std::cin >> choice && choice<=wallet_list.size() && choice>0) {
+            break;
+        }
+        else {
+            std::cin.clear();            
+            std::cin.ignore(1000, '\n'); 
+            std::cout << RED << "Invalid input, please retry: " << RESET;
+        }
+    }
+    std::string wallet_id = wallet_list[choice-1].id;
+    std::cout << '\n'; // NEW
+    printCategoryList(category_list);
+    std::cout << std::string(width, '-') << '\n';
+    std::cout << "Select a category: "; 
+    while (true) {
+        if (std::cin >> choice && choice<=category_list.size() && choice>0) {
+            break;
+        }
+        else {
+            std::cin.clear();          
+            std::cin.ignore(1000, '\n'); 
+            std::cout << RED << "Invalid input, please retry: " << RESET;
+        }
+    }
+    std::string category_id = category_list[choice-1].id;
+    long long amount{}; Date date; std::string note{}; 
+    std::cout << std::string(width, '-') << '\n'; // NEW
+    std::cout << "Amount: ";
+    while (!(std::cin >> amount) || amount <= 0) { // NEW: chặn nhập sai số tiền
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << RED << "Invalid amount, please retry: " << RESET;
+    }
+    std::cout << "Monthly " << transaction_type << " note: "; 
+    cin.ignore(100, '\n');
+    getline(cin, note);
+    if (TM.addMonth_Transaction(begin, end, wallet_id, category_id, amount, note, type)) {
+        std::cout << GREEN << "Added monthly " << transaction_type << " successfully!" << RESET << '\n';
+    }
+    else {
+        std::cout << RED << "Failed to add monthly " << transaction_type << ", please try again." << RESET << '\n';
+    }
+    //UI.returnToDashboard();
+    UI.displayDashBoard();
+    return;
+}
+void ConsoleUI::deleteRecurringTransaction(int type) {
+    DynamicArray<Month_Transaction> monthly_transaction_list; int choice{};
+    TM.getAllRecurringTransaction(monthly_transaction_list, type);
+
+    std::string transaction_type = (type==1) ? "income" : "expense";
+    std::string title = (type==1) ? "DELETE MONTHLY INCOME" : "DELETE MONTHLY EXPENSE"; 
+    printTitle(title);                                           
+    printRecurringTransaction(type, monthly_transaction_list);
+    std::cout << std::string(width, '-') << '\n';
+    std::cout << "Enter monthly " << transaction_type << " index to delete: ";
+    while (true) {
+        cin >> choice;
+        if (choice <= monthly_transaction_list.size() && choice > 0) {
+            TM.deleteMonth_Transaction(monthly_transaction_list[choice-1].id);
+            cout << GREEN << "Deleted successfully!" << RESET << '\n'; // NEW
+            break;
+        }
+        else {
+            cout << RED << "Invalid index, please retry: " << RESET;
+        }
+    }
+    //UI.returnToDashboard();
+    UI.displayDashBoard();
+    return;
+}
+
 // Wallet features
 void ConsoleUI::newWallet() {
     DynamicArray<std::string> choices;
@@ -465,6 +590,8 @@ void ConsoleUI::transactionManagementMenu(int type) {
     DynamicArray<string> choices;
     choices.push_back("Add a new " + transaction_type);
     choices.push_back(transaction_type +  " history");
+    choices.push_back("Add a new monthly " + transaction_type);
+    choices.push_back("Delete a monthly " + transaction_type);
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
@@ -479,6 +606,12 @@ void ConsoleUI::transactionManagementMenu(int type) {
             UI.transactionHistory(type);
             break;
         case 3:
+            UI.addRecurringTransaction(type);
+            break;
+        case 4:
+            UI.deleteRecurringTransaction(type);
+            break;
+        case 5:
             UI.displayDashBoard();
             break;
     }

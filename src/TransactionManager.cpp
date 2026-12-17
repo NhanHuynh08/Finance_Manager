@@ -214,11 +214,12 @@ bool TransactionManager::deleteMonth_Transaction(const string& id){
     return false; 
 }
 
-bool TransactionManager::getAllRecurringTransaction(DynamicArray<Month_Transaction>& recurring_transactions){ 
+bool TransactionManager::getAllRecurringTransaction(DynamicArray<Month_Transaction>& recurring_transactions, int type){ 
     recurring_transactions.clear(); 
     cleanRecurring(); 
     for (int i = 0; i < RecurringData.size(); ++i){ 
-        recurring_transactions.push_back(RecurringData[i]); 
+        //if (RecurringData[i].type == type)
+            recurring_transactions.push_back(RecurringData[i]); 
     }
     return true; 
 }
