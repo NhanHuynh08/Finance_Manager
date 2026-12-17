@@ -11,6 +11,7 @@ private:
     void printTitle(std::string& title);
     void printWalletList(DynamicArray<Wallet>& wallet_list);
     void printCategoryList(DynamicArray<Category>& category_list);
+    void printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list);
     int userChoice(DynamicArray<std::string>& choices);
 
 public:
@@ -30,6 +31,8 @@ public:
     // Transaction features
     void addTransaction(int type); //1 - transaction menu, 2 - dashboard
     void transactionHistory(int type); //1 - transaction menu, 2 - dashboard
+    void addRecurringTransaction(int type);
+    void deleteRecurringTransaction(int type);
 
     // Wallet features
     void newWallet(); // 1 - wallet menu, 2 - dashboard

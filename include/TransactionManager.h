@@ -70,6 +70,6 @@ public:
     bool deleteMonth_Transaction(const string& id); 
 
     // query all recurring transactions 
-    bool getAllRecurringTransaction(DynamicArray<Month_Transaction>& recurring_transactions); 
+    bool getAllRecurringTransaction(DynamicArray<Month_Transaction>& recurring_transactions, int type); 
 };
 inline TransactionManager TM;
