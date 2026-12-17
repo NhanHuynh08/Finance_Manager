@@ -218,7 +218,7 @@ bool TransactionManager::getAllRecurringTransaction(DynamicArray<Month_Transacti
     recurring_transactions.clear(); 
     cleanRecurring(); 
     for (int i = 0; i < RecurringData.size(); ++i){ 
-        //if (RecurringData[i].type == type)
+        if (RecurringData[i].type == type)
             recurring_transactions.push_back(RecurringData[i]); 
     }
     return true; 
