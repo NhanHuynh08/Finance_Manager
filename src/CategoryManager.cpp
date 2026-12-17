@@ -1,4 +1,5 @@
 #include "include/CategoryManager.h"
+#include "include/TransactionManager.h"
 #include "include/utils.h"
 
 void Category::saveBinary(ofstream& Out) const { 
@@ -29,7 +30,7 @@ bool CategoryManager::saveCategory(){
 
 CategoryManager::CategoryManager() { // load data to WalletManager each call (run app)
     bool load = loadCategory(); // auto having CategoryManager
-    if (!load || (INCcategories.empty() && EXPcategories.empty())){
+    if (!load){
         addCategory("Food & Drink", 0);
         addCategory("Housing", 0);
         addCategory("Transportation", 0);
@@ -89,14 +90,19 @@ long long CategoryManager::getCategoryBalance(const string &category_id, const i
     }
 }
 
-bool CategoryManager::deleteCategory(const string& id, const int type) {
-    int index = findIndex(id, type);
-    if (index == -1) return false;
+int CategoryManager::deleteCategory(const string& id, const int type) {
+    int index = findIndex(id, type); // luôn tìm ra được 
 
     auto& list = (type == 0) ? EXPcategories : INCcategories;
-    list.removeAt(index);
-    saveCategory(); 
-    return true;
+    int remain_recurring{0}; 
+    for (int i = 0; i < TM.RecurringData.size(); ++i){ 
+        if (id == TM.RecurringData[i].category_id) ++remain_recurring; 
+    }
+    if (remain_recurring == 0){ 
+        list.removeAt(index); 
+        saveCategory(); 
+    }
+    return remain_recurring;
 }
 
     // Edit a category name
