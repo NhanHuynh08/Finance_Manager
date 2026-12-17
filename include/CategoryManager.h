@@ -49,7 +49,7 @@ public:
     bool addCategory(const string& id, const int type);
     
     // Delete a category
-    bool deleteCategory(const string& id, const int type);
+    int deleteCategory(const string& id, const int type, bool force = false);
     // Edit a category name
     bool renameCategory(const string& id, const string& newName, const int type);
 

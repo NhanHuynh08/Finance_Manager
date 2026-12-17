@@ -1,4 +1,5 @@
 #include "include/WalletManager.h" 
+#include "include/TransactionManager.h"
 
 void Wallet::saveBinary(ofstream& Out) const { 
     BinaryIO::write(Out, name); 
@@ -60,15 +61,24 @@ bool WalletManager::addWallet(const string& name, const long long balance){
 }
 
 // Delete a wallet
-bool WalletManager::deleteWallet(const string& id){ 
-    for (int i = 0; i < WalletData.size(); i++){ 
+int WalletManager::deleteWallet(const string& id, bool force){ 
+    int remain_recurring{0}; 
+    int i = 0; 
+    for (; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
-            WalletData.removeAt(i);  
-            saveWallets(); 
-            return true; 
+            if (!force){ 
+                for (int j = 0; j < TM.RecurringData.size(); ++j){ 
+                    if (id == TM.RecurringData[j].wallet_id) ++remain_recurring; 
+                }
+                if (remain_recurring != 0) return remain_recurring;
+            } 
+            break; 
         }
     }
-    return false; 
+    WalletData.removeAt(i); 
+    TM.cleanRecurring(); 
+    saveWallets(); 
+    return remain_recurring; 
 }
 
 // this.renameWallet() --> having pointer --> using this->generateID() = generateID()

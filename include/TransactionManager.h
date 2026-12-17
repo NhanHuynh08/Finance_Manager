@@ -1,9 +1,9 @@
 //Huynh Nghia Nhan
 #pragma once
 #include "CategoryManager.h"
+#include "WalletManager.h" 
 #include "utils.h"
 #include <string>
-#include "WalletManager.h"
 //type 0: expense
 //type 1: income
 
@@ -43,19 +43,19 @@ private:
     string filePath = "data/Transaction.bin";
     int inCount = 1;
     int exCount = 1;
-    DynamicArray<Transaction> TransactionData; // history of transactions
+    DynamicArray<Transaction> TransactionData; // history of transactions 
     // save or load TransactionDate and then RecurringData
     //bool accessData();
     bool loadTransactionManager(); 
-    bool saveTransactionManager(); 
-    void cleanRecurring(); 
+    bool saveTransactionManager();  
 public:
-    DynamicArray<Month_Transaction> RecurringData; 
+    DynamicArray<Month_Transaction> RecurringData; // reminder note for monthly basis transaction
     TransactionManager(); 
     // Add a new transaction (update wallet, write log of transaction)
     ~TransactionManager(); 
+    void cleanRecurring();
     // check whether it could add or not (after loading all dynamic array and before UI.display)
-    void check_Recurring(); 
+    long long check_Recurring(); 
     
     bool addTransaction(const string& wallet_id, const string& category_id, const long long& amount, const Date& date, const string& note, const int type);
 
