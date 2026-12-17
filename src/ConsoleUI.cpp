@@ -50,13 +50,13 @@ static void printSepTemp(DynamicArray<int>& w) {
     for (int i=0; i<w.size(); i++) {
         std::cout << "+" << std::string(w[i] + 2, '-');
     }
-    std::cout << '\n';
+    std::cout << "+\n";
 }
 static void printSep(int w1, int w2, int w3) {
     std::cout << '+' << std::string(w1 + 2, '-')
               << '+' << std::string(w2 + 2, '-')
               << '+' << std::string(w3 + 2, '-');
-    std::cout << '\n';
+    std::cout << "+\n";
 }
 // =================================================================
 
@@ -602,6 +602,10 @@ bool ConsoleUI::displayDashBoard() {
     printTitle(title);
     std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
+    int remaining_recurring = TM.check_Recurring();
+    if (remaining_recurring > 0) {
+        std::cout << RED << BOLD << "You have " << remaining_recurring << " monthly expense unpaid." << '\n';
+    }
     int navigation = userChoice(choices);
     int type{};
     switch (navigation) {
@@ -752,6 +756,8 @@ void ConsoleUI::statisticsMenu(){
     choices.push_back("View time-based statistics over a certain period");
     choices.push_back("View wallet-based statistics over a certain period");
     choices.push_back("View annual income/expense overview"); 
+    choices.push_back("Annual income breakdown");
+    choices.push_back("Annual expense breakdown");
     choices.push_back("Return to dashboard");               
     printTitle(title);
 
@@ -767,6 +773,12 @@ void ConsoleUI::statisticsMenu(){
             UI.annualOverview();
             break;
         case 4:
+            UI.annualIncomeBreakdown();
+            break;
+        case 5:
+            UI.annualExpenseBreakdown();
+            break;
+        case 6:
             UI.displayDashBoard();
             break;
         case 0:
@@ -1109,10 +1121,7 @@ void ConsoleUI::annualOverview() {
 }
 //HuynhNhan
 void ConsoleUI::annualIncomeBreakdown() {
-
-    DynamicArray<string> choices;
-    choices.push_back("Return to statistics menu");
-    choices.push_back("Return to dashboard");
+    UI.clearScreen();
 
     std::string title = "ANNUAL INCOME BREAKDOWN";
     printTitle(title);
@@ -1198,24 +1207,15 @@ void ConsoleUI::annualIncomeBreakdown() {
     std::cout << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << "(All amounts in VND)\n";
 
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.statisticsMenu();
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
-
+    std::cerr << "Press any key to return to dashboard ";
+    char c;
+    cin >> c;
+    cin.ignore();
     return;
 }
 
 void ConsoleUI::annualExpenseBreakdown() {
- 
-    DynamicArray<string> choices;
-    choices.push_back("Return to statistics menu");
-    choices.push_back("Return to dashboard");
+    UI.clearScreen();
  
     std::string title = "ANNUAL EXPENSE BREAKDOWN";
     printTitle(title);
@@ -1301,15 +1301,9 @@ void ConsoleUI::annualExpenseBreakdown() {
     std::cout << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << "(All amounts in VND)\n";
  
-    int navigation = userChoice(choices);
-    switch (navigation) {
-        case 1:
-            UI.statisticsMenu();
-            break;
-        case 2:
-            UI.displayDashBoard();
-            break;
-    }
- 
+    std::cerr << "Press any key to return to dashboard ";
+    char c;
+    cin >> c;
+    cin.ignore();
     return;
 }

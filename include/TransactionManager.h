@@ -55,7 +55,7 @@ public:
     ~TransactionManager(); 
     void cleanRecurring();
     // check whether it could add or not (after loading all dynamic array and before UI.display)
-    long long check_Recurring(); 
+    int check_Recurring(); // return number of non-processed recurring transactions
     
     bool addTransaction(const string& wallet_id, const string& category_id, const long long& amount, const Date& date, const string& note, const int type);
 

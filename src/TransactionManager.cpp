@@ -103,7 +103,7 @@ void TransactionManager::cleanRecurring(){
     if (remove) saveTransactionManager(); 
 }
 
-long long TransactionManager::check_Recurring(){ 
+int TransactionManager::check_Recurring(){ 
     cleanRecurring(); // đã lỡ xóa đi cái loại category_id hoặc wallet_id trước đó 
     // check whether it could add or not 
     for (int i = 0; i < RecurringData.size(); ++i){ 
@@ -130,16 +130,12 @@ long long TransactionManager::check_Recurring(){
             else break; 
         }
     }
-    long long res{0}; 
+    int res{0}; 
     for (int i = 0; i < RecurringData.size(); ++i){ 
-        Month_Transaction& month_transaction = RecurringData[i]; 
-        if (month_transaction.type == 1) continue;
-        Date tmp = month_transaction.nextday; 
-        while (month_transaction.check_recurring()){ 
-            res += month_transaction.amount; 
-            month_transaction.nextday.One_more_month(month_transaction.begin.day); 
+        Month_Transaction& month_transaction = RecurringData[i];
+        if (month_transaction.type == 0 && month_transaction.check_recurring()){ 
+            res++;
         }
-        month_transaction.nextday = tmp; 
     }
     cleanRecurring(); 
     saveTransactionManager(); 
@@ -227,8 +223,8 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.type = type; 
     new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
+    check_Recurring();
     saveTransactionManager(); 
-    // thêm thành công nhớ phải check_Recurring()
     return true; 
 }
 

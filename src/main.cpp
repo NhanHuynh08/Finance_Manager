@@ -2,7 +2,7 @@
 #include <iostream>
 using namespace std;
 int main() {
-    TM.check_Recurring(); 
+    TM.check_Recurring();
     while (true) {
         if (!UI.displayDashBoard()) {
             break;
