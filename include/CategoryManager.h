@@ -40,7 +40,6 @@ public:
     bool isDuplicateID(const string& id, int type);
     long long getCategoryBalance(const string &category_id, const int type);
 
-    void generate_ID(const string& name, Category &s);
     int findIndex(const string& id, int type);
 
     // Add a new category 

@@ -166,7 +166,15 @@ void ConsoleUI::addTransaction(int type) {
         std::cin.ignore(1000, '\n');
         std::cout << RED << "Invalid amount, please retry: " << RESET;
     }
-    std::cout << "Date (dd mm yyyy): "; std::cin >> date.day >> date.month >> date.year;
+    std::cout << "Date (dd mm yyyy): "; 
+    while (true){ 
+        if (std::cin >> date.day >> date.month >> date.year && date.isValidDate() && Date::compared(date, Date::get_current_date()) != 1){ 
+            break; 
+        }
+        cin.clear(); 
+        cin.ignore(1000, '\n'); 
+        std::cout << RED << "Invalid date, please retry: " << RESET;
+    }
     std::cout << "Transaction note: "; 
     cin.ignore(100, '\n');
     getline(cin, note);

@@ -85,7 +85,7 @@ class DynamicArray {
     T* begin() { return data;}
     const T* begin() const { return data;}
 
-    T* end() { return data+size;}
+    T* end() { return data+currentSize;}
     const T* end() const { return data+currentSize;}
     void clear(){
         delete [] data;
