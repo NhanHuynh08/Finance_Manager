@@ -82,7 +82,7 @@ static void printBanner(const std::string& text, int w) {
 
 void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
     // NEW: in dạng bảng
-    const int wNo = 4, wName = 20, wBal = 16;
+    const int wNo = 4, wName = 20, wBal = 36;
     std::cout << "Wallet list: " << '\n';
     printSep(wNo, wName, wBal);
     std::cout << "| " << std::left  << std::setw(wNo)   << "No"
@@ -101,7 +101,7 @@ void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
 void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
     using namespace std;
 
-    const int wNo = 4, wName = 20, wAmt = 16;
+    const int wNo = 4, wName = 20, wAmt = 36;
     cout << "Category list:" << '\n';
     printSep(wNo, wName, wAmt);
     cout << "| " << std::left  << std::setw(wNo)   << "No"
@@ -233,7 +233,7 @@ void ConsoleUI::transactionHistory(int type) {
 void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
     std::string transaction_type = (type==1) ? "income" : "expense";
     std::cout << "Monthly " << transaction_type << " list: " << '\n';
-    const int wNo = 4, wDate = 10, wAmt = 14, wNote = 30;
+    const int wNo = 4, wDate = 10, wAmt = 26, wNote = 30;
 
     DynamicArray<int> sep; sep.push_back(wNo); sep.push_back(wDate); sep.push_back(wAmt); sep.push_back(wNote);
     printSepTemp(sep);
@@ -330,6 +330,13 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
     std::string transaction_type = (type==1) ? "income" : "expense";
     std::string title = (type==1) ? "DELETE MONTHLY INCOME" : "DELETE MONTHLY EXPENSE"; 
     printTitle(title);                                           
+    if (monthly_transaction_list.size() == 0) {
+        std::cout << "There is no monthly " + transaction_type << '\n';
+        std::cout << "Press enter to return to dashboard";
+        char c;
+        cin >> c;
+        return;
+    }
     printRecurringTransaction(type, monthly_transaction_list);
     std::cout << std::string(width, '-') << '\n';
     std::cout << "Enter monthly " << transaction_type << " index to delete: ";
