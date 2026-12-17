@@ -14,7 +14,7 @@ bool WalletManager::loadWallets(){  // picking information from data/Wallet.bin
     // loading with parameter filePath, and DynamicArray<Wallet> WalletData
     ifstream Load(filePath, ios::binary); 
     if (!Load) return false; 
-    return BinaryIO::read(Load, nextID) && BinaryIO::read(Load, WalletData); 
+    return BinaryIO::read(Load, nextID) && BinaryIO::read(Load, WalletData) && BinaryIO::read(Load,isFirstTime); 
 }
 
 bool WalletManager::saveWallets(){ // saving information to data/Wallet.bon (we will truncate <overwrite>)
@@ -23,12 +23,14 @@ bool WalletManager::saveWallets(){ // saving information to data/Wallet.bon (we 
     if (!Save) return false; 
     BinaryIO::write(Save, nextID); 
     BinaryIO::write(Save, WalletData); 
+    BinaryIO::write(Save,isFirstTime);
     return true;
 }
 
 WalletManager::WalletManager() { // load data to WalletManager each call (run app)
-    bool load = loadWallets(); 
-    if (!load || WalletData.size() == 0){ 
+    loadWallets(); 
+    if (isFirstTime){ 
+        isFirstTime=false;
         addWallet("MB Bank", 1000000);  // auto having this pointer 
         addWallet("Physical wallet", 500000);   
     }

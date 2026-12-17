@@ -19,6 +19,7 @@ private:
     int nextID{1}; 
     DynamicArray<Wallet> WalletData;
     string filePath = "data/Wallet.bin";
+    bool isFirstTime=true;
     bool loadWallets();
     bool saveWallets();
 public:
