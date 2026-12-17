@@ -256,6 +256,7 @@ void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transacti
     return;
 }
 void ConsoleUI::addRecurringTransaction(int type) {
+    UI.clearScreen();
     DynamicArray<Wallet> wallet_list; int choice{};
     WM.getAllWallet(wallet_list);
     DynamicArray<Category> category_list;
@@ -322,6 +323,7 @@ void ConsoleUI::addRecurringTransaction(int type) {
     return;
 }
 void ConsoleUI::deleteRecurringTransaction(int type) {
+    UI.clearScreen();
     DynamicArray<Month_Transaction> monthly_transaction_list; int choice{};
     TM.getAllRecurringTransaction(monthly_transaction_list, type);
 
