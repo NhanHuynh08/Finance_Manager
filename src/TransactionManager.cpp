@@ -135,14 +135,6 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
         return false;
     }
     Transaction ts;
-    if(type==1){
-        ts.id="IN" + to_string(inCount);
-        inCount++;
-    }
-    else{
-        ts.id="EX" + to_string(exCount);
-        exCount++;
-    }
     ts.wallet_id=wallet_id;
     ts.category_id=category_id;
     ts.amount=amount;
@@ -160,6 +152,14 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
         WM.updateBalance(wallet_id,lastBalanceW);
         CM.updateCategory(category_id,lastBalanceC,type);
         return ok;
+    }
+    if(type==1){
+        ts.id="IN" + to_string(inCount);
+        inCount++;
+    }
+    else{
+        ts.id="EX" + to_string(exCount);
+        exCount++;
     }
     TransactionData.push_back(ts);
     saveTransactionManager();
