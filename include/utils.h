@@ -35,7 +35,7 @@ class DynamicArray {
     int capacity;
     public:
     DynamicArray(int initCap=20){
-        capacity=initCap;
+        capacity=(initCap<1)?1:initCap;
         currentSize = 0;
         data= new T[capacity];
     }
@@ -49,8 +49,10 @@ class DynamicArray {
             for (int i=0;i<currentSize;++i){
                 newData[i] = data[i];
             }
+            newData[currentSize++]=item;
             delete []data;
             data = newData;
+            return;
         }
         data[currentSize++]=item;
     }
