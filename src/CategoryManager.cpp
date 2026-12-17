@@ -15,7 +15,7 @@ bool Category::loadBinary(ifstream& In){
 bool CategoryManager::loadCategory(){ 
     ifstream In(filePath, ios::binary); 
     if (!In) return false; 
-    return (BinaryIO::read(In, nextID) && BinaryIO::read(In, INCcategories) && BinaryIO::read(In, EXPcategories)); 
+    return (BinaryIO::read(In, nextID) && BinaryIO::read(In, INCcategories) && BinaryIO::read(In, EXPcategories)&&BinaryIO::read(In,isFirstTime)); 
 }
 
 bool CategoryManager::saveCategory(){
@@ -24,12 +24,14 @@ bool CategoryManager::saveCategory(){
     BinaryIO::write(Out, nextID); 
     BinaryIO::write(Out, INCcategories); 
     BinaryIO::write(Out, EXPcategories); // read will be bool type 
+    BinaryIO::write(Out,isFirstTime);
     return true; 
 }
 
 CategoryManager::CategoryManager() { // load data to WalletManager each call (run app)
-    bool load = loadCategory(); // auto having CategoryManager
-    if (!load || (INCcategories.empty() && EXPcategories.empty())){
+    loadCategory(); // auto having CategoryManager
+    if (isFirstTime){
+        isFirstTime=false;
         addCategory("Food & Drink", 0);
         addCategory("Housing", 0);
         addCategory("Transportation", 0);

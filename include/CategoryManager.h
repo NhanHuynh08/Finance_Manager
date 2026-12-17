@@ -12,7 +12,7 @@ public:
     string name;
     int type;
     long long amount;
-    
+
     Category() : id(""), name(""), type(0), amount(0) {}
 
     // amount có giá trị mặc định = 0
@@ -30,6 +30,8 @@ private:  // Nay data nen private
     DynamicArray<Category> INCcategories;
     DynamicArray<Category> EXPcategories;
     string filePath = "data/Category.bin"; 
+    //HuynhNhan
+    bool isFirstTime=true;
     bool loadCategory();  // save INCcategories first
     bool saveCategory(); 
 public:
