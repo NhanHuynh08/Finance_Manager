@@ -141,8 +141,8 @@ long long TransactionManager::check_Recurring(){
         }
         month_transaction.nextday = tmp; 
     }
-    saveTransactionManager(); 
     cleanRecurring(); 
+    saveTransactionManager(); 
     return res; 
 }
 
@@ -227,7 +227,7 @@ bool TransactionManager::addMonth_Transaction(const Date& begin, const Date& end
     new_recurrent.type = type; 
     new_recurrent.nextday = begin; 
     RecurringData.push_back(new_recurrent); 
-    check_Recurring(); 
+    saveTransactionManager(); 
     return true; 
 }
 
