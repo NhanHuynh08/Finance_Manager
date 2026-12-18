@@ -77,29 +77,39 @@ void Statistics::printYearlySummary(DynamicArray<int> &years, DynamicArray<Trans
 
 void Statistics::calculateCategoryAmount(DynamicArray<int> &years, DynamicArray<Transaction> &transactionList, DynamicArray<Category> &categoryList, long long &total)
 {
-    for (int i = 0; i < transactionList.size(); i++)
+    total = 0;
+    for (int c = 0; c < categoryList.size(); c++)
     {
-        bool selected = false;
-        for (int j = 0; j < years.size(); j++)
+        categoryList[c].amount = 0;
+    }
+
+    for (int t = 0; t < transactionList.size(); t++)
+    {
+        Transaction &ts = transactionList[t];
+
+        bool inSelectedYear = false;
+        for (int y = 0; y < years.size(); y++)
         {
-            if (transactionList[i].date.year == years[j])
-                selected = true;
+            if (ts.date.year == years[y])
+            {
+                inSelectedYear = true;
+                break;
+            }
         }
-        if (!selected)
+        if (!inSelectedYear)
             continue;
 
-        total += transactionList[i].amount;
-        for (int j = 0; j < categoryList.size(); j++)
+        for (int c = 0; c < categoryList.size(); c++)
         {
-            if (categoryList[j].id == transactionList[i].category_id)
+            if (categoryList[c].id == ts.category_id)
             {
-                categoryList[j].amount += transactionList[i].amount;
+                categoryList[c].amount += ts.amount;
+                total += ts.amount;
+                break;
             }
         }
     }
-    return;
 }
-
 void Statistics::sortingCategoryList(DynamicArray<Category> &categoryList)
 {
     for (int i = 0; i < categoryList.size() - 1; i++)
