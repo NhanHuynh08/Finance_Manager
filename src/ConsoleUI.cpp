@@ -506,7 +506,6 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                     }
                     // invalid input
                     else {
-                        std::cin.clear(); std::cin.ignore(1000, '\n');
                         std::cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
                     }
                 }
@@ -591,32 +590,37 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
     std::string category_type = (type==1) ? "income source" : "expense category";
     std::cout << "Enter " << category_type << " index to delete (or 0 to cancel): ";
     while (true) {
+        // input
         std::cin >> choice;
-        if (choice == 0){
+        if (choice == 0) {
             UI.categoryManagementMenu(type);
         }
+        // valid input
         if (choice <= category_list.size() && choice > 0) {
             std::string chosenId = category_list[choice-1].id;
             std::string chosenName = category_list[choice-1].name;
             int result = CM.deleteCategory(chosenId, type);
-            if (result != 0) {
+            if (result > 0) {
                 std::cerr << "There are " << result << " monthly transactions attached to " << chosenName << ".\n"
                           << "Do you still want to delete this wallet? (YES/...): ";
-                std::string ans{};
-                std::cin.ignore(1000, '\n');
-                std::getline(std::cin, ans);
-                if (ans == "YES") {
-                    if (CM.deleteCategory(chosenId, type, true))
-                        std::cerr << GREEN << "Wallet deleted!" << RESET << '\n';
-                    else
-                        std::cerr << RED << "Error: Cannot delete category, please try again later.";
+                std::string confirmMessage{};
+                std::cin.ignore(1000, '\n'); 
+                std::getline(std::cin, confirmMessage);
+                if (confirmMessage == "YES") {
+                    result = CM.deleteCategory(chosenId, type, true);
                 }
-                else std::cout << "Cancelled. Wallet kept." << '\n';
-                break;
+                else {
+                    std::cout << "Cancelled. Wallet kept." << '\n';
+                    break;
+                }
             }
-            std::cout << GREEN << "Deleted successfully!" << RESET << '\n'; // NEW
+            if (result == 0)
+                std::cout << GREEN << "Category deleted successfully!" << RESET << '\n';
+            else 
+                std::cout << RED << "Error: Cannot delete category, please try again later!" << RESET << '\n';
             break;
         }
+        // invalid input
         else {
             std::cout << RED << "Invalid index, please retry: " << RESET;
         }
@@ -697,6 +701,7 @@ bool ConsoleUI::displayDashBoard() {
             break;
         case 0:
             UI.exitApp();
+            break;
     }
     return true;
 }
@@ -793,8 +798,8 @@ void ConsoleUI::categoryManagementMenu(int type) {
     DynamicArray<string> choices;
     std::string category_type = (type==1) ? "income source" : "expense category"; // FIX: "expense source" -> "expense category"
     choices.push_back("Add a new " + category_type);
-    choices.push_back("Delete a " + category_type);
-    choices.push_back("Rename a " + category_type);
+    choices.push_back("Delete an " + category_type);
+    choices.push_back("Rename an " + category_type);
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);

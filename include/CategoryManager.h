@@ -49,6 +49,9 @@ public:
     bool addCategory(const string& id, const int type);
     
     // Delete a category
+    // return -1 if category not exist
+    // return 0 if success
+    // return POSITIVE if attached-recurring exist
     int deleteCategory(const string& id, const int type, bool force = false);
     // Edit a category name
     bool renameCategory(const string& id, const string& newName, const int type);
