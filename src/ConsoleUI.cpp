@@ -480,15 +480,30 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                     cout << RED << "Cannot delete: this is your only wallet and it still has money!" << RESET << '\n';
                     break;
                 }
-                cout << "Wallet " << wallet_list[choice-1].name << " still has " << formatMoney(wallet_list[choice-1].balance)<<" VND. Enter the index of the wallet to transfer it to: ";
+                cout << "Wallet " << wallet_list[choice-1].name << " still has " << formatMoney(wallet_list[choice-1].balance)
+                <<" VND. Enter the index of the wallet to transfer it to (or 0 to cancel): ";
                 int to{};
                 while (true) {
-                    cin >> to;
+                    if (!(cin >> to)) { 
+                        cin.clear();
+                        cin.ignore(1000,'\n');
+                        cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
+                        continue;
+                    }
+                    if(to==0) break;
                     if (to >= 1 && to <= wallet_list.size() && to != choice) break;
-                    cout << RED << "Invalid index, please retry: " << RESET;
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET; 
                 }
-                WM.updateBalance(wallet_list[to-1].id, wallet_list[to-1].balance + wallet_list[choice-1].balance);
-                WM.updateBalance(wallet_list[choice-1].id, 0);
+               if (to == 0) {                                                   
+                    cout << "Cancelled. Wallet kept." << '\n';
+                    break;
+                }
+                if (!TM.transferBalance(wallet_list[choice-1].id, wallet_list[to-1].id, Date::get_current_date())) { 
+                    cout << RED << "Transfer failed, wallet not deleted!" << RESET << '\n';
+                    break;
+                }
                 num= WM.deleteWallet(wallet_list[choice-1].id);
             }  
             if (num > 0) {

@@ -145,7 +145,32 @@ int TransactionManager::check_Recurring(){
 TransactionManager::~TransactionManager(){  
     saveTransactionManager(); 
 }
+bool TransactionManager::transferBalance(const string& from_id, const string& to_id, const Date& date){
+    //Khong ghi vo catagory nao luon nhe
+    long long amount = WM.getBalance(from_id);
+    long long toBalance = WM.getBalance(to_id);
+    if (amount <= 0 || toBalance == -1 || from_id == to_id) return false;
 
+    if (!WM.updateBalance(to_id, toBalance + amount)) return false;
+    if (!WM.updateBalance(from_id, 0)) {     
+        WM.updateBalance(to_id, toBalance);
+        return false;
+    }
+
+    Transaction ts;
+    // dung size lun do phai tao bien them
+    ts.id = "TR" + to_string(TransactionData.size() + 1);
+    ts.wallet_id = from_id;   
+    ts.category_id = to_id;     
+    ts.amount = amount;
+    ts.date = date;
+    ts.note = "Transfer to " + to_id;
+    //Type 2 la transfer nhe ni
+    ts.type = 2;            
+    TransactionData.push_back(ts);
+    saveTransactionManager();
+    return true;
+}
 
 bool TransactionManager::addTransaction(const string& wallet_id, const string& category_id, const long long& amount,
                                         const Date& date, const string& note, const int type) {
