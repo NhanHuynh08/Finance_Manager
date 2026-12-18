@@ -1190,7 +1190,7 @@ void ConsoleUI::annualIncomeBreakdown() {
     }
 
     ST.calculateCategoryAmount(years, transactionList, categoryList, total);
-    ST.sortingList(categoryList);
+    ST.sortingCategoryList(categoryList);
 
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << BOLD << std::left << std::setw(40) << "Income Source"
@@ -1262,7 +1262,7 @@ void ConsoleUI::annualExpenseBreakdown() {
     }
 
     ST.calculateCategoryAmount(years, transactionList, categoryList, total);
-    ST.sortingList(categoryList);
+    ST.sortingCategoryList(categoryList);
 
  
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
