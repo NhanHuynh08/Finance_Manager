@@ -6,12 +6,12 @@
 #include <thread>
 #include <chrono>
 
-int dateToInt(const Date &d)
+int Statistics::dateToInt(const Date &d)
 {
     return d.year * 10000 + d.month * 100 + d.day;
 };
 
-bool inputValidateDate(Date startDate, Date endDate)
+bool Statistics::inputValidateDate(Date startDate, Date endDate)
 {
     while (true)
     {
@@ -47,7 +47,7 @@ bool inputValidateDate(Date startDate, Date endDate)
     return false;
 }
 
-void calculateTotalTransaction(DynamicArray<Transaction> &List, Wallet &selectedWallet, Date start_Date, Date end_Date, long long &total)
+void Statistics::calculateTotalTransaction(DynamicArray<Transaction> &List, Wallet &selectedWallet, Date start_Date, Date end_Date, long long &total)
 {
     int start = dateToInt(start_Date);
     int end = dateToInt(end_Date);
@@ -66,7 +66,7 @@ void calculateTotalTransaction(DynamicArray<Transaction> &List, Wallet &selected
     return;
 }
 
-void printYearlySummary(DynamicArray<int> &years, DynamicArray<Transaction> &incomeList, DynamicArray<Transaction> &expenseList, long long &grandIncome, long long &grandExpense)
+void Statistics::printYearlySummary(DynamicArray<int> &years, DynamicArray<Transaction> &incomeList, DynamicArray<Transaction> &expenseList, long long &grandIncome, long long &grandExpense)
 {
     for (int i = 0; i < years.size(); i++)
     {
@@ -99,7 +99,7 @@ void printYearlySummary(DynamicArray<int> &years, DynamicArray<Transaction> &inc
     return;
 }
 
-void calculateCategoryAmount(DynamicArray<int> &years, DynamicArray<Transaction> &transactionList, DynamicArray<Category> &categoryList, long long total)
+void Statistics::calculateCategoryAmount(DynamicArray<int> &years, DynamicArray<Transaction> &transactionList, DynamicArray<Category> &categoryList, long long total)
 {
     for (int i = 0; i < transactionList.size(); i++)
     {

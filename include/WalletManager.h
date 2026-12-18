@@ -26,6 +26,7 @@ public:
     WalletManager();
 
     ~WalletManager(); 
+
     // Add a new wallet
     bool addWallet(const string& name);
 
