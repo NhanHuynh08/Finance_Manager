@@ -6,6 +6,7 @@
 #include <cstdlib>   // NEW: system("cls")
 #include <thread>
 #include <chrono>
+using namespace std;
 
 // ===================== NEW: HÀM PHỤ LÀM ĐẸP =====================
 static const std::string GREEN = "\033[32m";
@@ -13,6 +14,10 @@ static const std::string RED   = "\033[31m";
 static const std::string CYAN  = "\033[36m";
 static const std::string BOLD  = "\033[1m";
 static const std::string RESET = "\033[0m";
+static const std::string YELLOW = "\033[33m";
+static const std::string MAGENTA = "\033[35m";
+static const std::string GRAY = "\033[90m";
+static const std::string WHITE = "\033[97m";
 
 void ConsoleUI::clearScreen() {
     #ifdef _WIN32
@@ -52,10 +57,10 @@ static void printSepTemp(DynamicArray<int>& w) {
     }
     std::cout << "+\n";
 }
-static void printSep(int w1, int w2, int w3) {
-    std::cout << '+' << std::string(w1 + 2, '-')
-              << '+' << std::string(w2 + 2, '-')
-              << '+' << std::string(w3 + 2, '-');
+
+static void printSep(const int w[], int n) {
+    for (int i = 0; i < n; i++)
+        std::cout << '+' << std::string(w[i] + 2, '-');
     std::cout << "+\n";
 }
 // =================================================================
@@ -84,35 +89,37 @@ static void printBanner(const std::string& text, int w) {
 void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
     // NEW: in dạng bảng
     const int wNo = 4, wName = 20, wBal = 36;
+    const int widths[] = {wNo, wName, wBal};
     std::cout << "Wallet list: " << '\n';
-    printSep(wNo, wName, wBal);
+    printSep(widths, 3);
     std::cout << "| " << std::left  << std::setw(wNo)   << "No"
               << " | " << std::setw(wName) << "Wallet"
               << " | " << std::right << std::setw(wBal) << "Balance (VND)" << " |\n";
-    printSep(wNo, wName, wBal);
+    printSep(widths, 3);
     for (int i=0; i<wallet_list.size(); i++) {
         std::cout << "| " << std::right << std::setw(wNo) << i+1
                   << " | " << std::left  << std::setw(wName) << cut(wallet_list[i].name, wName)
                   << " | " << std::right << std::setw(wBal)  << formatMoney(wallet_list[i].balance) << " |\n";
     }
-    printSep(wNo, wName, wBal);
+    printSep(widths, 3);
     std::cout << std::left; // trả căn lề về mặc định
     return;
 }
 void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
     const int wNo = 4, wName = 20, wAmt = 36;
-    std::cout << "Category list:" << '\n';
-    printSep(wNo, wName, wAmt);
-    std::cout << "| " << std::left  << std::setw(wNo)   << "No"
+    const int width[] = {wNo, wName, wAmt};
+    cout << "Category list:" << '\n';
+    printSep(width, 3);
+    cout << "| " << std::left  << std::setw(wNo)   << "No"
          << " | " << std::setw(wName) << "Category"
          << " | " << std::right << std::setw(wAmt) << "Amount (VND)" << " |\n";
-    printSep(wNo, wName, wAmt);
+    printSep(width, 3);
     for (int i=0; i<category_list.size(); i++) {
         std::cout << "| " << std::right << std::setw(wNo) << i+1
                   << " | " << std::left  << std::setw(wName) << cut(category_list[i].name, wName)
                   << " | " << std::right << std::setw(wAmt)  << formatMoney((long long)category_list[i].amount) << " |\n";
     }
-    printSep(wNo, wName, wAmt);
+    printSep(width, 3);
     std::cout << std::left;
     return;
 }
@@ -233,27 +240,38 @@ void ConsoleUI::addTransaction(int type) {
 void ConsoleUI::transactionHistory(int type) {
     UI.clearScreen();
     DynamicArray<Transaction> transaction_list;
+    DynamicArray<Wallet> wallet_list;
+    DynamicArray<Category> category_list;
+    WM.getAllWallet(wallet_list);
     TM.getAllTransaction(transaction_list, type);
+    CM.getAllCategories(category_list, type);
 
     // NEW: in dạng bảng
     std::string title = (type==1) ? "INCOME HISTORY" : "EXPENSE HISTORY";
     printTitle(title);
-    const int wDate = 10, wAmt = 14, wNote = 30;
-    printSep(wDate, wAmt, wNote);
-    std::cout << "| " << std::left << std::setw(wDate) << "Date"
-              << " | " << std::right << std::setw(wAmt) << "Amount"
-              << " | " << std::left << std::setw(wNote) << "Note" << " |\n";
-    printSep(wDate, wAmt, wNote);
+
+    const int wDate = 10, wWallet = 14, wCat = 14, wAmt = 14, wNote = 22;
+    const int width[] = {wDate, wWallet, wCat, wAmt, wNote};
+    printSep(width, 5);
+    std::cout << "| " << std::left  << std::setw(wDate)   << "Date"
+              << " | " << std::left  << std::setw(wWallet) << "Wallet"
+              << " | " << std::left  << std::setw(wCat)    << "Category"
+              << " | " << std::right << std::setw(wAmt)    << "Amount"
+              << " | " << std::left  << std::setw(wNote)   << "Note" << " |\n";
+
+    printSep(width, 5);
     for (int i=0; i<transaction_list.size(); i++) {
         Date& d = transaction_list[i].date;
         std::ostringstream ds; 
         ds << std::setfill('0') << std::setw(2) << d.day << '/'
            << std::setw(2) << d.month << '/' << d.year;
-        std::cout << "| " << std::left << std::setw(wDate) << ds.str()
-                  << " | " << std::right << std::setw(wAmt) << formatMoney(transaction_list[i].amount)
-                  << " | " << std::left << std::setw(wNote) << cut(transaction_list[i].note, wNote) << " |\n";
+        std::cout << "| " << std::left  << std::setw(wDate)   << ds.str()
+                  << " | " << std::left  << std::setw(wWallet) << cut(getWalletName(wallet_list, transaction_list[i].wallet_id), wWallet)
+                  << " | " << std::left  << std::setw(wCat)    << cut(getCategoryName(category_list, transaction_list[i].category_id), wCat)
+                  << " | " << std::right << std::setw(wAmt)    << formatMoney(transaction_list[i].amount)
+                  << " | " << std::left  << std::setw(wNote)   << cut(transaction_list[i].note, wNote) << " |\n";
     }
-    printSep(wDate, wAmt, wNote);
+    printSep(width, 5);
     if (transaction_list.size() == 0) std::cout << "(No transactions yet)\n";
     std::cerr << "Press any key to return to dashboard ";
     char c;
@@ -262,10 +280,8 @@ void ConsoleUI::transactionHistory(int type) {
     return;
 }
 
-// convert Date to int for comparision
-int dateToInt(const Date& d) {
-        return d.year * 10000 + d.month * 100 + d.day;
-    };
+
+
 
 // Recurring transaction features
 void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
@@ -345,7 +361,7 @@ void ConsoleUI::addRecurringTransaction(int type) {
             }
         }
 
-        if (dateToInt(begin) <= dateToInt(end)) break;
+        if (ST.dateToInt(begin) <= ST.dateToInt(end)) break;
         else {
             std::cout << RED << "Invalid date range! Try again\n" << RESET;
         }
@@ -880,7 +896,7 @@ void ConsoleUI::timeBasedStatistics() {
         while (true){
             std::cout << "Enter start date (dd mm yyyy): ";
             std::cin >> startDate.day >> startDate.month >> startDate.year;
-            if (endDate.isValidDate()){
+            if (startDate.isValidDate()){
                 break;
             }
             else {
@@ -899,37 +915,19 @@ void ConsoleUI::timeBasedStatistics() {
             }
         }
 
-        if (dateToInt(startDate) <= dateToInt(endDate)) break;
+        if (ST.dateToInt(startDate) <= ST.dateToInt(endDate)) break;
         else {
             std::cout << RED << "Invalid date range! Try again\n" << RESET;
         }
     }
 
-    int start = dateToInt(startDate);
-    int end = dateToInt(endDate);
-
     long long totalIncome = 0;
     long long totalExpense = 0;
 
     // Calculate total income within the selected period
-    for (int i = 0; i < income_list.size(); i++) {
 
-        int transactionDate = dateToInt(income_list[i].date);
-
-        if (transactionDate >= start && transactionDate <= end) {
-            totalIncome += income_list[i].amount;
-        }
-    }
-
-    // Calculate total expense within the selected period
-    for (int i = 0; i < expense_list.size(); i++) {
-
-        int transactionDate = dateToInt(expense_list[i].date);
-
-        if (transactionDate >= start && transactionDate <= end) {
-            totalExpense += expense_list[i].amount;
-        }
-    }
+    ST.calculateTotalTransaction(income_list, startDate, endDate, totalIncome);
+    ST.calculateTotalTransaction(expense_list, startDate, endDate, totalExpense);
 
     long long netBalance = totalIncome - totalExpense;
     std::cout << '\n';
@@ -999,15 +997,15 @@ void ConsoleUI::walletBasedStatistics() {
 
     Date startDate, endDate;
 
-    while (true){
+        while (true){
         while (true){
             std::cout << "Enter start date (dd mm yyyy): ";
             std::cin >> startDate.day >> startDate.month >> startDate.year;
-            if (endDate.isValidDate()){
+            if (startDate.isValidDate()){
                 break;
             }
             else {
-                std::cout << "Invalid date! Try again!\n";
+                std:: cout << "Invalid date! Try again!" << "\n";
             }
         }
 
@@ -1018,17 +1016,18 @@ void ConsoleUI::walletBasedStatistics() {
                 break;
             }
             else {
-                std::cout << "Invalid date! Try again!\n";
+                std:: cout << "Invalid date! Try again!\n";
             }
         }
 
-        if (dateToInt(startDate) <= dateToInt(endDate)) break;
+        if (ST.dateToInt(startDate) <= ST.dateToInt(endDate)) break;
         else {
             std::cout << RED << "Invalid date range! Try again\n" << RESET;
         }
     }
-    int start = dateToInt(startDate);
-    int end = dateToInt(endDate);
+
+    int start = ST.dateToInt(startDate);
+    int end = ST.dateToInt(endDate);
 
 
     DynamicArray<Transaction> incomeList;
@@ -1039,36 +1038,11 @@ void ConsoleUI::walletBasedStatistics() {
 
     long long totalIncome = 0;
 
-    for (int i = 0; i < incomeList.size(); i++) {
-
-        Transaction& ts = incomeList[i];
-
-        int transactionDate = dateToInt(ts.date);
-
-        if (ts.wallet_id == selectedWallet.id &&
-            transactionDate >= start &&
-            transactionDate <= end) {
-
-            totalIncome += ts.amount;
-        }
-    }
-
-    // 6. Calculate total expense
+    ST.calculateTotalTransactionWallet(incomeList, selectedWallet, startDate, endDate, totalIncome);
+    // Calculate total expense
     long long totalExpense = 0;
+    ST.calculateTotalTransaction(expenseList, selectedWallet, startDate, endDate, totalExpense);
 
-    for (int i = 0; i < expenseList.size(); i++) {
-
-        Transaction& ts = expenseList[i];
-
-        int transactionDate = dateToInt(ts.date);
-
-        if (ts.wallet_id == selectedWallet.id &&
-            transactionDate >= start &&
-            transactionDate <= end) {
-
-            totalExpense += ts.amount;
-        }
-    }
 
     long long netBalance = totalIncome - totalExpense;
 
@@ -1242,31 +1216,8 @@ void ConsoleUI::annualIncomeBreakdown() {
     for (int i = 0; i < categoryList.size(); i++) {
         categoryList[i].amount = 0;
     }
-    for (int i = 0; i < transactionList.size(); i++) {
-        bool selected = false;
-        for (int j = 0; j < years.size(); j++) {
-            if (transactionList[i].date.year == years[j]) selected = true;
-        }
-        if (!selected) continue;
-
-        total += transactionList[i].amount;
-        for (int j = 0; j < categoryList.size(); j++) {
-            if (categoryList[j].id == transactionList[i].category_id) {
-                categoryList[j].amount += transactionList[i].amount;
-            }
-        }
-    }
-
-    // sort tu lon den be theo amount
-    for (int i = 0; i < categoryList.size() - 1; i++) {
-        for (int j = 0; j < categoryList.size() - 1 - i; j++) {
-            if (categoryList[j].amount < categoryList[j + 1].amount) {
-                Category temp = categoryList[j];
-                categoryList[j] = categoryList[j + 1];
-                categoryList[j + 1] = temp;
-            }
-        }
-    }
+    ST.calculateCategoryAmount(years, transactionList, categoryList, total);
+    ST.sortingCategoryList(categoryList);
 
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << BOLD << std::left << std::setw(40) << "Income Source"
@@ -1283,6 +1234,7 @@ void ConsoleUI::annualIncomeBreakdown() {
               << std::right << std::setw(24) << formatMoney(total) << RESET << '\n';
     std::cout << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << "(All amounts in VND)\n";
+    std::cout << RED << "Please note that deleted categories are not included in this statistic.\n\n" << RESET;
 
     std::cerr << "Press any key to return to dashboard ";
     char c;
@@ -1336,31 +1288,8 @@ void ConsoleUI::annualExpenseBreakdown() {
     for (int i = 0; i < categoryList.size(); i++) {
         categoryList[i].amount = 0;
     }
-    for (int i = 0; i < transactionList.size(); i++) {
-        bool selected = false;
-        for (int j = 0; j < years.size(); j++) {
-            if (transactionList[i].date.year == years[j]) selected = true;
-        }
-        if (!selected) continue;
- 
-        total += transactionList[i].amount;
-        for (int j = 0; j < categoryList.size(); j++) {
-            if (categoryList[j].id == transactionList[i].category_id) {
-                categoryList[j].amount += transactionList[i].amount;
-            }
-        }
-    }
- 
-    // sort tu lon den be theo amount
-    for (int i = 0; i < categoryList.size() - 1; i++) {
-        for (int j = 0; j < categoryList.size() - 1 - i; j++) {
-            if (categoryList[j].amount < categoryList[j + 1].amount) {
-                Category temp = categoryList[j];
-                categoryList[j] = categoryList[j + 1];
-                categoryList[j + 1] = temp;
-            }
-        }
-    }
+    ST.calculateCategoryAmount(years, transactionList, categoryList, total);
+    ST.sortingCategoryList(categoryList);
  
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << BOLD << std::left << std::setw(40) << "Expense Category"
@@ -1377,6 +1306,7 @@ void ConsoleUI::annualExpenseBreakdown() {
               << std::right << std::setw(24) << formatMoney(total) << RESET << '\n';
     std::cout << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << "(All amounts in VND)\n";
+    std::cout << RED << "Please note that deleted categories are not included in this statistic.\n\n" << RESET;
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
