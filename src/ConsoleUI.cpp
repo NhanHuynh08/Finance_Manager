@@ -1154,6 +1154,7 @@ void ConsoleUI::annualIncomeBreakdown() {
               << std::right << std::setw(24) << formatMoney(total) << RESET << '\n';
     std::cout << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << "(All amounts in VND)\n";
+    std::cout << RED << "Please note that deleted categories are not included in this statistic.\n\n" << RESET;
 
     std::cerr << "Press any key to return to dashboard ";
     char c;
@@ -1227,6 +1228,7 @@ void ConsoleUI::annualExpenseBreakdown() {
               << std::right << std::setw(24) << formatMoney(total) << RESET << '\n';
     std::cout << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << "(All amounts in VND)\n";
+    std::cout << RED << "Please note that deleted categories are not included in this statistic.\n\n" << RESET;
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
