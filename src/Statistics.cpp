@@ -1,6 +1,5 @@
 #include "../include/Statistics.h"
 #include "../include/utils.h"
-#include "../include/ConsoleUI.h"
 #include <iomanip>
 #include <cstdlib>
 #include <thread>
@@ -42,35 +41,19 @@ void Statistics::calculateTotalTransaction(DynamicArray<Transaction> &List, Date
     return;
 }
 
-void Statistics::printYearlySummary(DynamicArray<int> &years, DynamicArray<Transaction> &incomeList, DynamicArray<Transaction> &expenseList, long long &grandIncome, long long &grandExpense)
-{
-    for (int i = 0; i < years.size(); i++)
-    {
-        long long yearIncome = 0;
-        long long yearExpense = 0;
+void Statistics::calculateYearlySummary(int year, const DynamicArray<Transaction> &incomeList, const DynamicArray<Transaction> &expenseList, long long &yearIncome, long long &yearExpense) {
+    yearIncome = 0;
+    yearExpense = 0;
 
-        for (int k = 0; k < incomeList.size(); k++)
-        {
-            if (incomeList[k].date.year == years[i])
-            {
-                yearIncome += incomeList[k].amount;
-            }
+    for (int k = 0; k < incomeList.size(); k++) {
+        if (incomeList[k].date.year == year) {
+            yearIncome += incomeList[k].amount;
         }
-        for (int k = 0; k < expenseList.size(); k++)
-        {
-            if (expenseList[k].date.year == years[i])
-            {
-                yearExpense += expenseList[k].amount;
-            }
+    }
+    for (int k = 0; k < expenseList.size(); k++) {
+        if (expenseList[k].date.year == year) {
+            yearExpense += expenseList[k].amount;
         }
-
-        grandIncome += yearIncome;
-        grandExpense += yearExpense;
-
-        std::cout << std::left << std::setw(8) << years[i]
-                  << std::right << std::setw(18) << UI.formatMoney(yearIncome)
-                  << std::setw(18) << UI.formatMoney(yearExpense)
-                  << std::setw(20) << UI.formatMoney(yearIncome - yearExpense) << '\n';
     }
     return;
 }

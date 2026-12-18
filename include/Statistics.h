@@ -13,7 +13,7 @@ public:
 
     void calculateTotalTransaction(DynamicArray<Transaction> &List, Date startDate, Date endDate, long long &total);
 
-    void printYearlySummary(DynamicArray<int>& years, DynamicArray<Transaction>& incomeList, DynamicArray<Transaction>& expenseList, long long& grandIncome, long long& grandExpense);
+    void calculateYearlySummary(int year, const DynamicArray<Transaction>& incomeList, const DynamicArray<Transaction>& expenseList, long long& yearIncome, long long& yearExpense);
 
     void calculateCategoryAmount(DynamicArray<int>& years, DynamicArray<Transaction>& transactionList,  DynamicArray<Category> &categoryList, long long &total);
 

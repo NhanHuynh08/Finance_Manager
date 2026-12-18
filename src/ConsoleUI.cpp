@@ -43,13 +43,6 @@ void ConsoleUI::exitApp() {
     exit(0);
 }
  
-// 1200000 -> "1,200,000"
-static std::string formatMoney(long long n) {
-    std::string s = std::to_string(n < 0 ? -n : n);
-    for (int i = (int)s.size() - 3; i > 0; i -= 3) s.insert(i, ",");
-    return (n < 0 ? "-" : "") + s;
-}
- 
 static std::string cut(const std::string& s, int w) {
     return (int)s.size() > w ? s.substr(0, w - 2) + ".." : s;
 }
@@ -65,6 +58,12 @@ static void printSep(const int w[], int n) {
         std::cout << '+' << std::string(w[i] + 2, '-');
     std::cout << "+\n";
 }
+// 1200000 -> "1,200,000"
+static std::string formatMoney(long long n) {
+    std::string s = std::to_string(n < 0 ? -n : n);
+    for (int i = (int)s.size() - 3; i > 0; i -= 3) s.insert(i, ",");
+    return (n < 0 ? "-" : "") + s;
+}
 // =================================================================
  
 void ConsoleUI::inputDate(Date& date) {
@@ -76,7 +75,7 @@ void ConsoleUI::inputDate(Date& date) {
             continue;
         }
         if (date.isValidDate())
-            break;
+            break; 
         else 
             std::cout << RED << "Invalid date! Try again!\n" << RESET;
     }
@@ -955,9 +954,6 @@ void ConsoleUI::timeBasedStatistics() {
             std::cout << RED << "Invalid date range! Try again\n" << RESET;
     }
 
-    int start = dateToInt(startDate);
-    int end = dateToInt(endDate);
-
     long long totalIncome = 0;
     long long totalExpense = 0;
  
@@ -1044,9 +1040,6 @@ void ConsoleUI::walletBasedStatistics() {
             std::cout << RED << "Invalid date range! Try again\n" << RESET;
     }
 
-    int start = ST.dateToInt(startDate);
-    int end = ST.dateToInt(endDate);
-
     DynamicArray<Transaction> incomeList;
     DynamicArray<Transaction> expenseList;
     TM.getAllTransaction(incomeList, 1);
@@ -1055,7 +1048,7 @@ void ConsoleUI::walletBasedStatistics() {
     long long totalIncome = 0;
     long long totalExpense = 0;
     ST.calculateTotalTransactionWallet(incomeList, selectedWallet, startDate, endDate, totalIncome);
-    ST.calculateTotalTransaction(expenseList, selectedWallet, startDate, endDate, totalExpense);
+    ST.calculateTotalTransaction(expenseList, startDate, endDate, totalExpense);
  
     long long netBalance = totalIncome - totalExpense;
  
@@ -1141,9 +1134,18 @@ void ConsoleUI::annualOverview() {
               << std::setw(18) << "Total Expense"
               << std::setw(20) << "Net Balance" << RESET << '\n';
     std::cout << std::string(64, '-') << '\n';
- 
-    ST.printYearlySummary(years, incomeList, expenseList, grandIncome, grandExpense);
- 
+
+    for (int i=0; i < years.size(); i++) {
+        long long yearIncome{}, yearExpense{};
+        ST.calculateYearlySummary(years[i], incomeList, expenseList, yearIncome, yearExpense);
+        grandIncome += yearIncome;
+        grandExpense += yearExpense;
+        std::cout << std::left << std::setw(8) << years[i]
+                  << std::right << std::setw(18) << formatMoney(yearIncome)
+                  << std::setw(18) << formatMoney(yearExpense)
+                  << std::setw(20) << formatMoney(yearIncome - yearExpense) << '\n';
+    }
+
     if (years.size() > 1) {
         std::cout << std::string(64, '-') << '\n';
         std::cout << BOLD << std::left  << std::setw(8)  << "TOTAL"
@@ -1209,7 +1211,7 @@ void ConsoleUI::annualIncomeBreakdown() {
     }
  
     ST.calculateCategoryAmount(years, transactionList, categoryList, total);
-    ST.sortingList(categoryList);
+    ST.sortingCategoryList(categoryList);
  
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << BOLD << std::left << std::setw(40) << "Income Source"
@@ -1283,7 +1285,7 @@ void ConsoleUI::annualExpenseBreakdown() {
     }
  
     ST.calculateCategoryAmount(years, transactionList, categoryList, total);
-    ST.sortingList(categoryList);
+    ST.sortingCategoryList(categoryList);
  
  
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';

@@ -1,6 +1,7 @@
 //Tran Tra Khoi Nguyen
 #pragma once
 #include "TransactionManager.h"
+#include "Statistics.h"
 #include "utils.h"
 #include <string>
 
@@ -10,10 +11,14 @@ private:
     void clearScreen();
     void returnToDashboard();
     void exitApp();
+
     void printTitle(std::string& title);
     void printWalletList(DynamicArray<Wallet>& wallet_list);
     void printCategoryList(DynamicArray<Category>& category_list);
     void printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list);
+
+    void inputDate(Date& date);
+
     int userChoice(DynamicArray<std::string>& choices);
 
 public:

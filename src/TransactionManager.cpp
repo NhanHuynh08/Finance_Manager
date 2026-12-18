@@ -40,6 +40,8 @@ void Transaction::saveBinary(ofstream& Out) const {
     BinaryIO::write(Out, id); 
     BinaryIO::write(Out, wallet_id); 
     BinaryIO::write(Out, category_id); 
+    BinaryIO::write(Out, wallet_name);
+    BinaryIO::write(Out, category_name);
     BinaryIO::write(Out, amount); 
     BinaryIO::write(Out, date); // will write about save class of Date in utils.h
     BinaryIO::write(Out, note); 
@@ -51,6 +53,8 @@ bool Transaction::loadBinary(ifstream& In){ // auto go into Wallet
         BinaryIO::read(In, id) && 
         BinaryIO::read(In, wallet_id) && 
         BinaryIO::read(In, category_id) && 
+        BinaryIO::read(In, wallet_name) &&
+        BinaryIO::read(In, category_name) &&
         BinaryIO::read(In, amount) && 
         BinaryIO::read(In, date) && 
         BinaryIO::read(In, note) && 
@@ -145,6 +149,7 @@ int TransactionManager::check_Recurring(){
 TransactionManager::~TransactionManager(){  
     saveTransactionManager(); 
 }
+
 bool TransactionManager::transferBalance(const string& from_id, const string& to_id, const Date& date){
     long long balance = WM.getBalance(from_id);
     // Validation
@@ -153,15 +158,15 @@ bool TransactionManager::transferBalance(const string& from_id, const string& to
     if (balance == 0) return false; // no money
 
     // Define transactions elements
-    std::string name1{}, name2{};
-    if (!WM.getNameById(from_id, name1)) return false; // wallet not exist
-    if (!WM.getNameById(to_id, name2)) return false; // wallet not exist
+    std::string name1 = WM.getNameByID(from_id), name2 = WM.getNameByID(to_id);
+    if (name1.empty()) return false; // wallet not exist
+    if (name2.empty()) return false; // wallet not exist
     std::string categoryId = "INTERNAL_TRANSFER";
     std::string note = "Transfer from " + name1 + " to " + name2;
 
     // Create transactions
-    TM.addTransaction(from_id, categoryId, balance, date, note, 0); // expense for from_id
-    TM.addTransaction(to_id, categoryId, balance, date, note, 1); // income for to_id
+    addTransaction(from_id, categoryId, balance, date, note, 0); // expense for from_id
+    addTransaction(to_id, categoryId, balance, date, note, 1); // income for to_id
 
     saveTransactionManager();
     return true;
@@ -202,6 +207,8 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
         ts.id="EX" + to_string(exCount);
         exCount++;
     }
+    ts.wallet_name = WM.getNameByID(wallet_id); 
+    ts.category_name = CM.getNamebyID(category_id, type); 
     TransactionData.push_back(ts);
     saveTransactionManager();
     return true;

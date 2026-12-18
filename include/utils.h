@@ -1,10 +1,8 @@
 #pragma once
 #include <cassert>
 #include <string>
-#include <iostream>
 #include <fstream>
 #include <ctime> 
-#include <algorithm>
 struct Date {  // all function in struct is inline 
 private: 
     bool LeapYear() const;
