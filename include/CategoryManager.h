@@ -38,7 +38,7 @@ public:
     CategoryManager();
 
     ~CategoryManager(); 
-
+    string getNamebyID(const string& id, int type); 
     bool isDuplicateID(const string& id, int type);
     long long getCategoryBalance(const string &category_id, const int type);
 

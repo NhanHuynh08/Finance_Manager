@@ -40,6 +40,8 @@ void Transaction::saveBinary(ofstream& Out) const {
     BinaryIO::write(Out, id); 
     BinaryIO::write(Out, wallet_id); 
     BinaryIO::write(Out, category_id); 
+    BinaryIO::write(Out, wallet_name);
+    BinaryIO::write(Out, category_name);
     BinaryIO::write(Out, amount); 
     BinaryIO::write(Out, date); // will write about save class of Date in utils.h
     BinaryIO::write(Out, note); 
@@ -51,6 +53,8 @@ bool Transaction::loadBinary(ifstream& In){ // auto go into Wallet
         BinaryIO::read(In, id) && 
         BinaryIO::read(In, wallet_id) && 
         BinaryIO::read(In, category_id) && 
+        BinaryIO::read(In, wallet_name) &&
+        BinaryIO::read(In, category_name) &&
         BinaryIO::read(In, amount) && 
         BinaryIO::read(In, date) && 
         BinaryIO::read(In, note) && 
@@ -202,6 +206,8 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
         ts.id="EX" + to_string(exCount);
         exCount++;
     }
+    WM.getNameById(wallet_id, ts.wallet_name); 
+    ts.category_name = CM.getNamebyID(category_id, type); 
     TransactionData.push_back(ts);
     saveTransactionManager();
     return true;
