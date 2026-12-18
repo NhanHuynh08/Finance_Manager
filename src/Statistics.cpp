@@ -11,42 +11,6 @@ int Statistics::dateToInt(const Date &d)
     return d.year * 10000 + d.month * 100 + d.day;
 };
 
-bool Statistics::inputValidateDate(Date &startDate, Date& endDate)
-{
-    while (true)
-    {
-        std::cout << "Enter start date (dd mm yyyy): ";
-        std::cin >> startDate.day >> startDate.month >> startDate.year;
-        if (endDate.isValidDate())
-        {
-            break;
-        }
-        else
-        {
-            std::cout << "Invalid date! Try again!\n";
-        }
-    }
-
-    while (true)
-    {
-        std::cout << "Enter end date (dd mm yyyy): ";
-        std::cin >> endDate.day >> endDate.month >> endDate.year;
-        if (endDate.isValidDate())
-        {
-            break;
-        }
-        else
-        {
-            std::cout << "Invalid date! Try again!\n";
-        }
-    }
-
-    if (dateToInt(startDate) <= dateToInt(endDate))
-        return true;
-
-    return false;
-}
-
 void Statistics::calculateTotalTransactionWallet(DynamicArray<Transaction> &List, Wallet &selectedWallet, Date start_Date, Date end_Date, long long &total)
 {
     int start = dateToInt(start_Date);

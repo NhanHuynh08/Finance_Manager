@@ -9,8 +9,6 @@ public:
 
     int dateToInt(const Date& d);
 
-    bool inputValidateDate(Date &start, Date &end);
-
     void calculateTotalTransactionWallet(DynamicArray<Transaction> & List, Wallet &selectedWallet, Date start_Date, Date end_Date, long long &total);
 
     void calculateTotalTransaction(DynamicArray<Transaction> &List, Date startDate, Date endDate, long long &total);

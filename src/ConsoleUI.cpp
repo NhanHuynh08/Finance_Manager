@@ -6,6 +6,7 @@
 #include <cstdlib>   // NEW: system("cls")
 #include <thread>
 #include <chrono>
+using namespace std;
 
 // ===================== NEW: HÀM PHỤ LÀM ĐẸP =====================
 static const std::string GREEN = "\033[32m";
@@ -891,8 +892,8 @@ void ConsoleUI::timeBasedStatistics() {
 
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
 
@@ -934,8 +935,33 @@ void ConsoleUI::walletBasedStatistics() {
 
     Date startDate, endDate;
 
-    while (true){
-        if (ST.inputValidateDate(startDate, endDate)) break;        
+        while (true){
+        while (true){
+            std::cout << "Enter start date (dd mm yyyy): ";
+            std::cin >> startDate.day >> startDate.month >> startDate.year;
+            if (endDate.isValidDate()){
+                break;
+            }
+            else {
+                std:: cout << "Invalid date! Try again!" << "\n";
+            }
+        }
+
+        while (true){
+            std::cout << "Enter end date (dd mm yyyy): ";
+            std::cin >> endDate.day >> endDate.month >> endDate.year;
+            if (endDate.isValidDate()){
+                break;
+            }
+            else {
+                std:: cout << "Invalid date! Try again!\n";
+            }
+        }
+
+        if (ST.dateToInt(startDate) <= ST.dateToInt(endDate)) break;
+        else {
+            std::cout << RED << "Invalid date range! Try again\n" << RESET;
+        }
     }
 
     int start = ST.dateToInt(startDate);
