@@ -1,6 +1,6 @@
-#include "include/CategoryManager.h"
-#include "include/TransactionManager.h"
-#include "include/utils.h"
+#include "../include/CategoryManager.h"
+#include "../include/TransactionManager.h"
+#include "../include/utils.h"
 
 void Category::saveBinary(ofstream& Out) const { 
     BinaryIO::write(Out, id); 

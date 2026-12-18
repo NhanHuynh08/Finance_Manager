@@ -1,5 +1,5 @@
-#include "include/WalletManager.h" 
-#include "include/TransactionManager.h"
+#include "../include/WalletManager.h" 
+#include "../include/TransactionManager.h"
 
 void Wallet::saveBinary(ofstream& Out) const { 
     BinaryIO::write(Out, name); 
