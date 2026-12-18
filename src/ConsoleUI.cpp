@@ -435,8 +435,7 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
             std::cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
-    //UI.returnToDashboard();
-    UI.displayDashBoard();
+    UI.returnToDashboard();
     return;
 }
 // Wallet features
@@ -464,63 +463,74 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
     }
     std::cout << "Enter the wallet index to delete (or 0 to cancel): ";
     while (true) {
+        // input
         std::cin >> choice;
         if (choice == 0){
             UI.walletManagementMenu();
             return;
         }
+        // valid input
         if (choice <= wallet_list.size() && choice > 0) {
-            int num=WM.deleteWallet(wallet_list[choice-1].id);
-            if (num == -1) {
+            string chosenId = wallet_list[choice-1].id;
+            int result = WM.deleteWallet(chosenId);
+            if (result == -1) {
                 std::cout << "You must transfer all remaining funds to another wallet before deleting " << wallet_list[choice-1].name << ".\n"
                      << "Enter the destination wallet number (or 0 to cancel): ";
                 int to{};
                 while (true) {
-                    if (!(std::cin >> to)) { 
-                        std::cin.clear();
-                        std::cin.ignore(1000, '\n');
-                        std::cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
-                        continue;
-                    }
-                    if (to==0) {
+                    // input destination
+                    std::cin >> to;
+                    // cancel
+                    if (to == 0) {
                         std::cout << "Wallet deletion cancelled.\n";
+                        returnToDashboard();
+                        return;
+                    }
+                    // valid input
+                    if (to > 0 && to <= wallet_list.size() && to != choice) {
+                        string destinationId = wallet_list[to-1].id;
+                        // insuccess transfer
+                        if (!TM.transferBalance(chosenId, destinationId, Date::get_current_date())) {
+                            std::cout << RED << "Transfer failed, wallet not deleted.\n"
+                                << "Please try again" << RESET << '\n';
+                            // return to dashboard on press
+                            std::cerr << "Press any key to return to dashboard ";
+                            char c;
+                            std::cin >> c;
+                            std::cin.ignore();
+                            return;
+                        }
+                        // success transfer
+                        result = WM.deleteWallet(chosenId);
                         break;
                     }
-                    if (to >= 1 && to <= wallet_list.size() && to != choice) break;
-                    std::cin.clear();
-                    std::cin.ignore(1000, '\n');
-                    std::cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET; 
+                    // invalid input
+                    else {
+                        std::cin.clear(); std::cin.ignore(1000, '\n');
+                        std::cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
+                    }
                 }
-                if (!TM.transferBalance(wallet_list[choice-1].id, wallet_list[to-1].id, Date::get_current_date())) { 
-                    std::cout << RED << "Transfer failed, wallet not deleted.\n"
-                                << "Please try again" << RESET << '\n';
-                    std::cerr << "Press any key to return to dashboard ";
-                    char c;
-                    std::cin >> c;
-                    std::cin.ignore();
-                    return;
-                }
-                num= WM.deleteWallet(wallet_list[choice-1].id);
             }  
-            if (num > 0) {
-                string ans;
-                std::cout << "There are " << num << " recurring transactions attached to " << wallet_list[choice-1].name
+            // recurring exist for this wallet
+            if (result > 0) {
+                string confirmMessage;
+                std::cout << "There are " << result << " recurring transactions attached to " << wallet_list[choice-1].name
                      << ", do you still want to delete this wallet? (YES/...): ";
                 std::cin.ignore(1000,'\n');
-                std::getline(std::cin,ans);
-                if (ans == "YES") {
-                    WM.deleteWallet(wallet_list[choice-1].id, true);
-                    std::cout << GREEN << "Wallet deleted!" << RESET << '\n';
-                } else {
-                    std::cout << "Cancelled. Wallet kept." << '\n';
-                }
+                std::getline(std::cin, confirmMessage);
+
+                if (confirmMessage == "YES")
+                    result = WM.deleteWallet(wallet_list[choice-1].id, true);
             }
-            else if (num == 0) 
+            // success
+            if (result == 0) 
                 std::cout << GREEN << "Wallet deleted!" << RESET << '\n';
+            // failed
             else 
                 std::cout << RED << "Cannot delete this wallet!" << RESET << '\n';
             break;
         }
+        // invalid input
         else {
             std::cout << RED << "Invalid index, please retry: " << RESET;
         }

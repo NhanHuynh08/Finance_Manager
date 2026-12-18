@@ -152,12 +152,10 @@ bool TransactionManager::transferBalance(const string& from_id, const string& to
     if (balance == -1) return false; // wallet not exist
     if (balance == 0) return false; // no money
 
-
-
     // Define transactions elements
     std::string name1{}, name2{};
-    if (!WM.getNameById(from_id, name1)) return false;
-    if (!WM.getNameById(to_id, name2)) return false;
+    if (!WM.getNameById(from_id, name1)) return false; // wallet not exist
+    if (!WM.getNameById(to_id, name2)) return false; // wallet not exist
     std::string categoryId = "INTERNAL_TRANSFER";
     std::string note = "Transfer from " + name1 + " to " + name2;
 
@@ -188,8 +186,9 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
     ts.type=type;
     long long totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
     long long totalC = lastBalanceC+amount;
-    bool success = WM.updateBalance(wallet_id,totalW)
-             &&CM.updateCategory(category_id,totalC,type);
+    bool success = WM.updateBalance(wallet_id,totalW);
+    if (category_id != "INTERNAL_TRANSFER")
+        success &= CM.updateCategory(category_id,totalC,type);
     if (!success) {
         WM.updateBalance(wallet_id,lastBalanceW);
         CM.updateCategory(category_id,lastBalanceC,type);
