@@ -200,14 +200,22 @@ void ConsoleUI::addTransaction(int type) {
     }
 
     Date date;
+    Date current_date=Date::get_current_date();
     while (true){
         std::cout << "Date (dd mm yyyy): "; 
-        std::cin >> date.day >> date.month >> date.year;
-        if (date.isValidDate()){
-            break;
+        if(!(std::cin >> date.day >> date.month >> date.year)){
+            std::cin.clear();
+            std::cin.ignore(1000,'\n');
+            std::cout << RED << "Invalid date! Try again!" << RESET << '\n';
+        }
+        else if (!date.isValidDate()){
+            std::cout << RED << "Invalid date! Try again!" << RESET << '\n';
+        }
+        else if(Date::compared(date,current_date)==1){
+            std::cout << RED << "Date cannot is in future! Try again!" << RESET << '\n';
         }
         else {
-            std:: cout << "Invalid date! Try again!";
+            break;
         }
     }
 
