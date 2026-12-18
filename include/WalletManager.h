@@ -37,6 +37,7 @@ public:
     // Update balance by amount
     bool updateBalance(const string& wallet_id, const long long amount);
     long long getBalance(const string& wallet_id); //-1 if wallet_id doesn't exist
+    bool getNameById(const string& wallet_id, string& name);
     // Query all wallets
     bool getAllWallet(DynamicArray<Wallet>& wallets);
 };
