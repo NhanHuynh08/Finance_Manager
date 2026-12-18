@@ -28,15 +28,21 @@ public:
     ~WalletManager(); 
 
     // Add a new wallet
-    bool addWallet(const string& name, const long long balance);
+    bool addWallet(const string& name);
+
     // Delete a wallet
+    // return -1 if balance>0
+    // return 0 if success
+    // return POSITIVE number of recurring transaction attached to the wallet
     int deleteWallet(const string& id, bool force = false);
+
     // Edit a wallet name
     bool renameWallet(const string& id, const string& newName);
 
     // Update balance by amount
     bool updateBalance(const string& wallet_id, const long long amount);
     long long getBalance(const string& wallet_id); //-1 if wallet_id doesn't exist
+    bool getNameById(const string& wallet_id, string& name);
     // Query all wallets
     bool getAllWallet(DynamicArray<Wallet>& wallets);
 };
