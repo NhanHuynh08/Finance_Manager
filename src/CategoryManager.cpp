@@ -55,6 +55,14 @@ string CategoryManager::generateID(int type) {
     return prefix + num;                           // vd: "EXP003"
 }
 
+string CategoryManager::getNamebyID(const string& id, int type){
+    if (type != 0 && type != 1) return "";
+    const auto& list = (type == 1) ? INCcategories : EXPcategories;
+    for (int i = 0; i < list.size(); ++i){
+        if (id == list[i].id) return list[i].name;
+    }
+    return "";
+}
 
 bool CategoryManager::isDuplicateID(const string& id, int type) {
     auto& list = (type == 0) ? EXPcategories : INCcategories;
