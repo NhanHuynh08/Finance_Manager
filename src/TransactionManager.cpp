@@ -146,26 +146,24 @@ TransactionManager::~TransactionManager(){
     saveTransactionManager(); 
 }
 bool TransactionManager::transferBalance(const string& from_id, const string& to_id, const Date& date){
-    //Khong ghi vo catagory nao luon nhe
-    long long amount = WM.getBalance(from_id);
-    long long totalBalance = WM.getBalance(to_id);
+    long long balance = WM.getBalance(from_id);
     // Validation
-    if (amount <= 0 || totalBalance == -1 || from_id == to_id) return false;
-    if (!WM.updateBalance(to_id, totalBalance + amount)) return false;
-    if (!WM.updateBalance(from_id, 0)) {     
-        WM.updateBalance(to_id, totalBalance);
-        return false;
-    }
+    if (from_id == to_id) return false; // identical
+    if (balance == -1) return false; // wallet not exist
+    if (balance == 0) return false; // no money
 
+
+
+    // Define transactions elements
     std::string name1{}, name2{};
-    WM.getNameById(from_id, name1);
-    WM.getNameById(to_id, name2);
+    if (!WM.getNameById(from_id, name1)) return false;
+    if (!WM.getNameById(to_id, name2)) return false;
     std::string categoryId = "INTERNAL_TRANSFER";
     std::string note = "Transfer from " + name1 + " to " + name2;
-    // Expense transaction
-    TM.addTransaction(from_id, categoryId, amount, date, note, 0);
-    // Income transaction
-    TM.addTransaction(to_id, categoryId, amount, date, note, 1);
+
+    // Create transactions
+    TM.addTransaction(from_id, categoryId, balance, date, note, 0); // expense for from_id
+    TM.addTransaction(to_id, categoryId, balance, date, note, 1); // income for to_id
 
     saveTransactionManager();
     return true;
