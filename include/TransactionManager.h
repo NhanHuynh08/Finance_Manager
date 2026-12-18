@@ -57,6 +57,7 @@ public:
     // check whether it could add or not (after loading all dynamic array and before UI.display)
     int check_Recurring(); // return number of non-processed recurring transactions
     
+    bool transferBalance(const string& from_id, const string& to_id, const Date& date);
     bool addTransaction(const string& wallet_id, const string& category_id, const long long& amount, const Date& date, const string& note, const int type);
 
     // Query all transactions (store results in variable transactions)

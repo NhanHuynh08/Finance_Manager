@@ -145,48 +145,66 @@ int TransactionManager::check_Recurring(){
 TransactionManager::~TransactionManager(){  
     saveTransactionManager(); 
 }
+bool TransactionManager::transferBalance(const string& from_id, const string& to_id, const Date& date){
+    long long balance = WM.getBalance(from_id);
+    // Validation
+    if (from_id == to_id) return false; // identical
+    if (balance == -1) return false; // wallet not exist
+    if (balance == 0) return false; // no money
 
+    // Define transactions elements
+    std::string name1{}, name2{};
+    if (!WM.getNameById(from_id, name1)) return false; // wallet not exist
+    if (!WM.getNameById(to_id, name2)) return false; // wallet not exist
+    std::string categoryId = "INTERNAL_TRANSFER";
+    std::string note = "Transfer from " + name1 + " to " + name2;
+
+    // Create transactions
+    TM.addTransaction(from_id, categoryId, balance, date, note, 0); // expense for from_id
+    TM.addTransaction(to_id, categoryId, balance, date, note, 1); // income for to_id
+
+    saveTransactionManager();
+    return true;
+}
 
 bool TransactionManager::addTransaction(const string& wallet_id, const string& category_id, const long long& amount,
                                         const Date& date, const string& note, const int type) {
-    if (
-        amount <= 0 || ( type != 0 && type != 1) || 
-        WM.getBalance(wallet_id) == -1 || 
-        CM.findIndex(category_id, type) == -1 || 
-        (type == 0 && WM.getBalance(wallet_id) - amount < 0)
-        ){
-        return false;
-    }
+    long long lastBalanceW=WM.getBalance(wallet_id);
+    long long lastBalanceC=CM.getCategoryBalance(category_id,type);
+    // Validation
+    if (amount <= 0) return false;
+    if (lastBalanceW == -1) return false; 
+    if (category_id != "INTERNAL_TRANSFER" && CM.findIndex(category_id, type) == -1) return false; // exceptional bank transfer code
+    if (type == 0 && lastBalanceW - amount < 0) return false;
+
     Transaction ts;
-    if(type==1){
-        ts.id="IN" + to_string(inCount);
-        inCount++;
-    }
-    else{
-        ts.id="EX" + to_string(exCount);
-        exCount++;
-    }
     ts.wallet_id=wallet_id;
     ts.category_id=category_id;
     ts.amount=amount;
     ts.date=date;
     ts.note=note;
     ts.type=type;
-    long long lastBalanceW=WM.getBalance(wallet_id);
-    long long lastBalanceC=CM.getCategoryBalance(category_id,type);
-    if(lastBalanceC<-0.5|| lastBalanceW<-0.5) return false;
     long long totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
     long long totalC = lastBalanceC+amount;
-    bool ok= WM.updateBalance(wallet_id,totalW)
-             &&CM.updateCategory(category_id,totalC,type);
-    if(!ok) {
+    bool success = WM.updateBalance(wallet_id,totalW);
+    if (category_id != "INTERNAL_TRANSFER")
+        success &= CM.updateCategory(category_id,totalC,type);
+    if (!success) {
         WM.updateBalance(wallet_id,lastBalanceW);
         CM.updateCategory(category_id,lastBalanceC,type);
-        return ok;
+        return false;
+    }
+    if(type==1) {
+        ts.id="IN" + to_string(inCount);
+        inCount++;
+    }
+    else {
+        ts.id="EX" + to_string(exCount);
+        exCount++;
     }
     TransactionData.push_back(ts);
     saveTransactionManager();
-    return ok;
+    return true;
 } 
 
 // Type : 1:INCOME 0:EXPENSE     
