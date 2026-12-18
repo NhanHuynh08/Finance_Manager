@@ -66,3 +66,7 @@ vcpkg_installed/
 Testing/
 .cache/
 .vscode/
+
+PrivateDocs/*.md
+
+data/*.bin
