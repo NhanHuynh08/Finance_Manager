@@ -37,7 +37,7 @@ void ConsoleUI::exitApp() {
 }
 
 // 1200000 -> "1,200,000"
-std::string ConsoleUI::formatMoney(long long n) {
+static std::string formatMoney(long long n) {
     std::string s = std::to_string(n < 0 ? -n : n);
     for (int i = (int)s.size() - 3; i > 0; i -= 3) s.insert(i, ",");
     return (n < 0 ? "-" : "") + s;
@@ -1000,9 +1000,33 @@ void ConsoleUI::walletBasedStatistics() {
     Date startDate, endDate;
 
     while (true){
-        if (ST.inputValidateDate(startDate, endDate)) break;        
-    }
+        while (true){
+            std::cout << "Enter start date (dd mm yyyy): ";
+            std::cin >> startDate.day >> startDate.month >> startDate.year;
+            if (endDate.isValidDate()){
+                break;
+            }
+            else {
+                std::cout << "Invalid date! Try again!\n";
+            }
+        }
 
+        while (true){
+            std::cout << "Enter end date (dd mm yyyy): ";
+            std::cin >> endDate.day >> endDate.month >> endDate.year;
+            if (endDate.isValidDate()){
+                break;
+            }
+            else {
+                std::cout << "Invalid date! Try again!\n";
+            }
+        }
+
+        if (dateToInt(startDate) <= dateToInt(endDate)) break;
+        else {
+            std::cout << RED << "Invalid date range! Try again\n" << RESET;
+        }
+    }
     int start = dateToInt(startDate);
     int end = dateToInt(endDate);
 
@@ -1029,11 +1053,22 @@ void ConsoleUI::walletBasedStatistics() {
         }
     }
 
-    ST.calculateTotalTransaction(incomeList, selectedWallet, startDate, endDate, totalIncome);
-    // Calculate total expense
+    // 6. Calculate total expense
     long long totalExpense = 0;
-    ST.calculateTotalTransaction(expenseList, selectedWallet, startDate, endDate, totalExpense);
 
+    for (int i = 0; i < expenseList.size(); i++) {
+
+        Transaction& ts = expenseList[i];
+
+        int transactionDate = dateToInt(ts.date);
+
+        if (ts.wallet_id == selectedWallet.id &&
+            transactionDate >= start &&
+            transactionDate <= end) {
+
+            totalExpense += ts.amount;
+        }
+    }
 
     long long netBalance = totalIncome - totalExpense;
 
@@ -1084,7 +1119,6 @@ void ConsoleUI::annualOverview() {
     }
 
     DynamicArray<int> years;
-
     for (int i = 0; i < n; i++) {
         int y{};
         std::cout << "Enter year " << i + 1 << ": ";
@@ -1122,8 +1156,29 @@ void ConsoleUI::annualOverview() {
               << std::setw(20) << "Net Balance" << RESET << '\n';
     std::cout << std::string(64, '-') << '\n';
 
+    for (int i = 0; i < years.size(); i++) {
+        long long yearIncome = 0;
+        long long yearExpense = 0;
 
-    ST.printYearlySummary(years, incomeList, expenseList, grandIncome, grandExpense);
+        for (int k = 0; k < incomeList.size(); k++) {
+            if (incomeList[k].date.year == years[i]) {
+                yearIncome += incomeList[k].amount;
+            }
+        }
+        for (int k = 0; k < expenseList.size(); k++) {
+            if (expenseList[k].date.year == years[i]) {
+                yearExpense += expenseList[k].amount;
+            }
+        }
+
+        grandIncome  += yearIncome;
+        grandExpense += yearExpense;
+
+        std::cout << std::left  << std::setw(8)  << years[i]
+                  << std::right << std::setw(18) << formatMoney(yearIncome)
+                  << std::setw(18) << formatMoney(yearExpense)
+                  << std::setw(20) << formatMoney(yearIncome - yearExpense) << '\n';
+    }
 
     if (years.size() > 1) {
         std::cout << std::string(64, '-') << '\n';
@@ -1183,14 +1238,35 @@ void ConsoleUI::annualIncomeBreakdown() {
     CM.getAllCategories(categoryList, 1);
 
     // total amount of each category in the selected years
-
     long long total = 0;
     for (int i = 0; i < categoryList.size(); i++) {
         categoryList[i].amount = 0;
     }
+    for (int i = 0; i < transactionList.size(); i++) {
+        bool selected = false;
+        for (int j = 0; j < years.size(); j++) {
+            if (transactionList[i].date.year == years[j]) selected = true;
+        }
+        if (!selected) continue;
 
-    ST.calculateCategoryAmount(years, transactionList, categoryList, total);
-    ST.sortingCategoryList(categoryList);
+        total += transactionList[i].amount;
+        for (int j = 0; j < categoryList.size(); j++) {
+            if (categoryList[j].id == transactionList[i].category_id) {
+                categoryList[j].amount += transactionList[i].amount;
+            }
+        }
+    }
+
+    // sort tu lon den be theo amount
+    for (int i = 0; i < categoryList.size() - 1; i++) {
+        for (int j = 0; j < categoryList.size() - 1 - i; j++) {
+            if (categoryList[j].amount < categoryList[j + 1].amount) {
+                Category temp = categoryList[j];
+                categoryList[j] = categoryList[j + 1];
+                categoryList[j + 1] = temp;
+            }
+        }
+    }
 
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << BOLD << std::left << std::setw(40) << "Income Source"
@@ -1260,10 +1336,31 @@ void ConsoleUI::annualExpenseBreakdown() {
     for (int i = 0; i < categoryList.size(); i++) {
         categoryList[i].amount = 0;
     }
-
-    ST.calculateCategoryAmount(years, transactionList, categoryList, total);
-    ST.sortingCategoryList(categoryList);
-
+    for (int i = 0; i < transactionList.size(); i++) {
+        bool selected = false;
+        for (int j = 0; j < years.size(); j++) {
+            if (transactionList[i].date.year == years[j]) selected = true;
+        }
+        if (!selected) continue;
+ 
+        total += transactionList[i].amount;
+        for (int j = 0; j < categoryList.size(); j++) {
+            if (categoryList[j].id == transactionList[i].category_id) {
+                categoryList[j].amount += transactionList[i].amount;
+            }
+        }
+    }
+ 
+    // sort tu lon den be theo amount
+    for (int i = 0; i < categoryList.size() - 1; i++) {
+        for (int j = 0; j < categoryList.size() - 1 - i; j++) {
+            if (categoryList[j].amount < categoryList[j + 1].amount) {
+                Category temp = categoryList[j];
+                categoryList[j] = categoryList[j + 1];
+                categoryList[j + 1] = temp;
+            }
+        }
+    }
  
     std::cout << "\n" << CYAN << std::string(64, '=') << RESET << '\n';
     std::cout << BOLD << std::left << std::setw(40) << "Expense Category"
