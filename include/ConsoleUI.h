@@ -2,6 +2,7 @@
 #pragma once
 #include "TransactionManager.h"
 #include "utils.h"
+#include "Statistics.h"
 #include <string>
 
 const int width = 100;
@@ -44,6 +45,7 @@ public:
     void newCategory(int type); // 1 - category menu, 2 - dashboard
     void deleteCategory(DynamicArray<Category>& category_list, int type); // 1 - category menu, 2 - dashboard
     void renameCategory(DynamicArray<Category>& category_list, int type); // 1 - category menu, 2 - dashboard
+    std::string formatMoney(long long n);
     
     void timeBasedStatistics();
     void walletBasedStatistics();
