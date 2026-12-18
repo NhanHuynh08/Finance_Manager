@@ -124,6 +124,16 @@ long long WalletManager::getBalance(const string& wallet_id) {
     return balance;
 }
 
+bool WalletManager::getNameById(const string& wallet_id, string& name) {
+    for (int i = 0; i < WalletData.size(); i++) {
+        if (wallet_id == WalletData[i].id) {
+            name = WalletData[i].name;
+            return true;
+        }
+    }
+    return false;
+}
+
 // Query all wallets
 bool WalletManager::getAllWallet(DynamicArray<Wallet>& wallets){ 
     wallets.clear(); 

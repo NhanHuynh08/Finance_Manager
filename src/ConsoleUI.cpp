@@ -100,12 +100,10 @@ void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
     return;
 }
 void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
-    using namespace std;
- 
     const int wNo = 4, wName = 20, wAmt = 36;
-    cout << "Category list:" << '\n';
+    std::cout << "Category list:" << '\n';
     printSep(wNo, wName, wAmt);
-    cout << "| " << std::left  << std::setw(wNo)   << "No"
+    std::cout << "| " << std::left  << std::setw(wNo)   << "No"
          << " | " << std::setw(wName) << "Category"
          << " | " << std::right << std::setw(wAmt) << "Amount (VND)" << " |\n";
     printSep(wNo, wName, wAmt);
@@ -121,9 +119,9 @@ void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
 int ConsoleUI::userChoice(DynamicArray<std::string>& choices) {
     std::cout << '\n'; // NEW
     for (int i=0; i<choices.size(); i++) {
-        cout << "  [" << i+1 << "] " << choices[i] << '\n';
+       std::cout << "  [" << i+1 << "] " << choices[i] << '\n';
     }
-    cout << "  [0] EXIT" << '\n';
+    std::cout << "  [0] EXIT" << '\n';
     std::cout << std::string(width, '=') << '\n';
     std::cout << "Type your choice here: ";
     int user_choice{};
@@ -226,8 +224,8 @@ void ConsoleUI::addTransaction(int type) {
     }
  
     std::cout << "Transaction note: "; 
-    cin.ignore(100, '\n');
-    getline(cin, note);
+    std::cin.ignore(100, '\n');
+    std::getline(std::cin, note);
     if (TM.addTransaction(wallet_id, category_id, amount, date, note, type)) {
         std::cout << GREEN << "Added transaction successfully!" << RESET << '\n';
     }
@@ -265,8 +263,8 @@ void ConsoleUI::transactionHistory(int type) {
     if (transaction_list.size() == 0) std::cout << "(No transactions yet)\n";
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
  
@@ -343,7 +341,7 @@ void ConsoleUI::addRecurringTransaction(int type) {
                 break;
             }
             else {
-                std:: cout << RED << "Invalid date! Try again!" << "\n";
+                std::cout << RED << "Invalid date! Try again!" << "\n";
             }
         }
  
@@ -359,7 +357,7 @@ void ConsoleUI::addRecurringTransaction(int type) {
                 break;
             }
             else {
-                std:: cout << "Invalid date! Try again!\n";
+                std::cout << "Invalid date! Try again!\n";
             }
         }
  
@@ -416,8 +414,8 @@ void ConsoleUI::addRecurringTransaction(int type) {
         std::cout << RED << "Invalid amount, please retry: " << RESET;
     }
     std::cout << "Monthly " << transaction_type << " note: "; 
-    cin.ignore(100, '\n');
-    getline(cin, note);
+    std::cin.ignore(100, '\n');
+    std::getline(std::cin, note);
     if (TM.addMonth_Transaction(begin, end, wallet_id, category_id, amount, note, type)) {
         std::cout << GREEN << "Added monthly " << transaction_type << " successfully!" << RESET << '\n';
     }
@@ -446,46 +444,38 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
     std::cout << std::string(width, '-') << '\n';
     std::cout << "Enter monthly " << transaction_type << " index to delete (or 0 to cancel): " << "\n";
     while (true) {
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
+        std::cin >> choice;
         if (choice == 0){
             UI.transactionManagementMenu(type);
         }
         if (choice <= monthly_transaction_list.size() && choice > 0) {
             TM.deleteMonth_Transaction(monthly_transaction_list[choice-1].id);
-            cout << GREEN << "Deleted successfully!" << RESET << '\n'; // NEW
+            std::cout << GREEN << "Deleted successfully!" << RESET << '\n'; // NEW
             break;
         }
         else {
-            cout << RED << "Invalid index, please retry: " << RESET;
+            std::cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
-    //UI.returnToDashboard();
-    UI.displayDashBoard();
+    UI.returnToDashboard();
     return;
 }
 // Wallet features
 void ConsoleUI::newWallet() {
-    using namespace std;
     std::string wallet_name{};
-    cout << "Enter new wallet name (or 0 to cancel): ";
-    cin.ignore(100, '\n');
-    getline(cin, wallet_name);
+    std::cout << "Enter new wallet name (or 0 to cancel): ";
+    std::cin.ignore(100, '\n');
+    std::getline(std::cin, wallet_name);
     if (wallet_name == "0") {
         UI.walletManagementMenu();
         return;
     }
-    if (WM.addWallet(wallet_name)) cout << GREEN << "Wallet added successfully!" << RESET << '\n';
-    else cout << RED << "Error: please try again!" << RESET << '\n'; 
+    if (WM.addWallet(wallet_name)) std::cout << GREEN << "Wallet added successfully!" << RESET << '\n';
+    else std::cout << RED << "Error: please try again!" << RESET << '\n'; 
     UI.returnToDashboard();
     return;
 }
 void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
-    using namespace std;
     int choice{};
  
     if (wallet_list.size() == 0){
@@ -495,75 +485,81 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
     }
     std::cout << "Enter the wallet index to delete (or 0 to cancel): ";
     while (true) {
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
+        // input
+        std::cin >> choice;
         if (choice == 0){
             UI.walletManagementMenu();
             return;
         }
+        // valid input
         if (choice <= wallet_list.size() && choice > 0) {
-            int num=WM.deleteWallet(wallet_list[choice-1].id);
-            if (num == -1) {
-                if (wallet_list.size() < 2) {
-                    cout << RED << "Cannot delete: this is your only wallet and it still has money!" << RESET << '\n';
-                    break;
-                }
-                cout << "Wallet " << wallet_list[choice-1].name << " still has " << formatMoney(wallet_list[choice-1].balance)
-                <<" VND. Enter the index of the wallet to transfer it to (or 0 to cancel): ";
+            string chosenId = wallet_list[choice-1].id;
+            int result = WM.deleteWallet(chosenId);
+            if (result == -1) {
+                std::cout << "You must transfer all remaining funds to another wallet before deleting " << wallet_list[choice-1].name << ".\n"
+                     << "Enter the destination wallet number (or 0 to cancel): ";
                 int to{};
                 while (true) {
-                    if (!(cin >> to)) { 
-                        cin.clear();
-                        cin.ignore(1000,'\n');
-                        cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
-                        continue;
+                    // input destination
+                    std::cin >> to;
+                    // cancel
+                    if (to == 0) {
+                        std::cout << "Wallet deletion cancelled.\n";
+                        returnToDashboard();
+                        return;
                     }
-                    if(to==0) break;
-                    if (to >= 1 && to <= wallet_list.size() && to != choice) break;
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET; 
+                    // valid input
+                    if (to > 0 && to <= wallet_list.size() && to != choice) {
+                        string destinationId = wallet_list[to-1].id;
+                        // insuccess transfer
+                        if (!TM.transferBalance(chosenId, destinationId, Date::get_current_date())) {
+                            std::cout << RED << "Transfer failed, wallet not deleted.\n"
+                                << "Please try again" << RESET << '\n';
+                            // return to dashboard on press
+                            std::cerr << "Press any key to return to dashboard ";
+                            char c;
+                            std::cin >> c;
+                            std::cin.ignore();
+                            return;
+                        }
+                        // success transfer
+                        result = WM.deleteWallet(chosenId);
+                        break;
+                    }
+                    // invalid input
+                    else {
+                        std::cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
+                    }
                 }
-               if (to == 0) {                                                   
-                    cout << "Cancelled. Wallet kept." << '\n';
-                    break;
-                }
-                if (!TM.transferBalance(wallet_list[choice-1].id, wallet_list[to-1].id, Date::get_current_date())) { 
-                    cout << RED << "Transfer failed, wallet not deleted!" << RESET << '\n';
-                    break;
-                }
-                num= WM.deleteWallet(wallet_list[choice-1].id);
             }  
-            if (num > 0) {
-                string ans;
-                cout << "There are " << num << " recurring transactions attached to " << wallet_list[choice-1].name
+            // recurring exist for this wallet
+            if (result > 0) {
+                string confirmMessage;
+                std::cout << "There are " << result << " recurring transactions attached to " << wallet_list[choice-1].name
                      << ", do you still want to delete this wallet? (YES/...): ";
-                cin.ignore(1000,'\n');
-                getline(cin,ans);
-                if (ans == "YES") {
-                    WM.deleteWallet(wallet_list[choice-1].id, true);
-                    cout << GREEN << "Wallet deleted!" << RESET << '\n';
-                } else {
-                    cout << "Cancelled. Wallet kept." << '\n';
-                }
+                std::cin.ignore(1000,'\n');
+                std::getline(std::cin, confirmMessage);
+
+                if (confirmMessage == "YES")
+                    result = WM.deleteWallet(wallet_list[choice-1].id, true);
             }
-            else if (num == 0) cout << GREEN << "Wallet deleted!" << RESET << '\n';
-            else cout << RED << "Cannot delete this wallet!" << RESET << '\n';
+            // success
+            if (result == 0) 
+                std::cout << GREEN << "Wallet deleted!" << RESET << '\n';
+            // failed
+            else 
+                std::cout << RED << "Cannot delete this wallet!" << RESET << '\n';
             break;
         }
+        // invalid input
         else {
-            cout << RED << "Invalid index, please retry: " << RESET;
+            std::cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     UI.returnToDashboard();
     return;
 }
 void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
-    using namespace std;
     int choice{};
  
     if (wallet_list.size() == 0){
@@ -571,26 +567,21 @@ void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
         UI.returnToDashboard();
         return;
     }
- 
-    cout << "Enter wallet index to rename: ";
+
+    std::cout << "Enter wallet index to rename: ";
     while (true) {
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
+        std::cin >> choice;
         if (choice <= wallet_list.size() && choice > 0) {
             string new_name;
-            cin.ignore(100, '\n');
-            cout << "Rename " << wallet_list[choice-1].name << " to: ";
-            getline(cin, new_name);
+            std::cin.ignore(100, '\n');
+            std::cout << "Rename " << wallet_list[choice-1].name << " to: ";
+            std::getline(std::cin, new_name);
             WM.renameWallet(wallet_list[choice-1].id, new_name);
-            cout << GREEN << "Renamed to: " << new_name << RESET << '\n'; // NEW (thay cho dòng debug cũ)
+            std::cout << GREEN << "Renamed to: " << new_name << RESET << '\n'; // NEW (thay cho dòng debug cũ)
             break;
         }
         else {
-            cout << RED << "Invalid index, please retry: " << RESET;
+            std::cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     UI.returnToDashboard();
@@ -598,20 +589,18 @@ void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
 }
 // Category features
 void ConsoleUI::newCategory(int type) {
-    using namespace std;
     std::string category_name{};
     std::string category_type = (type==1) ? "income source" : "expense category";
-    cout << "Enter new " << category_type << " name: ";
-    cin.ignore(100, '\n');
-    getline(cin, category_name);
+    std::cout << "Enter new " << category_type << " name: ";
+    std::cin.ignore(100, '\n');
+    std::getline(std::cin, category_name);
     CM.addCategory(category_name, type);
-    cout << GREEN << "Added successfully!" << RESET << '\n'; // NEW
+    std::cout << GREEN << "Added successfully!" << RESET << '\n'; // NEW
     UI.returnToDashboard();
     return;
 }
  
 void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) {
-    using namespace std;
     int choice{};
  
     if (category_list.size() == 0){
@@ -621,24 +610,41 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
     }
  
     std::string category_type = (type==1) ? "income source" : "expense category";
-    cout << "Enter " << category_type << " index to delete (or 0 to cancel): ";
+    std::cout << "Enter " << category_type << " index to delete (or 0 to cancel): ";
     while (true) {
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
-        if (choice == 0){
+        // input
+        std::cin >> choice;
+        if (choice == 0) {
             UI.categoryManagementMenu(type);
         }
+        // valid input
         if (choice <= category_list.size() && choice > 0) {
-            CM.deleteCategory(category_list[choice-1].id, type);
-            cout << GREEN << "Deleted successfully!" << RESET << '\n'; // NEW
+            std::string chosenId = category_list[choice-1].id;
+            std::string chosenName = category_list[choice-1].name;
+            int result = CM.deleteCategory(chosenId, type);
+            if (result > 0) {
+                std::cerr << "There are " << result << " monthly transactions attached to " << chosenName << ".\n"
+                          << "Do you still want to delete this wallet? (YES/...): ";
+                std::string confirmMessage{};
+                std::cin.ignore(1000, '\n'); 
+                std::getline(std::cin, confirmMessage);
+                if (confirmMessage == "YES") {
+                    result = CM.deleteCategory(chosenId, type, true);
+                }
+                else {
+                    std::cout << "Cancelled. Wallet kept." << '\n';
+                    break;
+                }
+            }
+            if (result == 0)
+                std::cout << GREEN << "Category deleted successfully!" << RESET << '\n';
+            else 
+                std::cout << RED << "Error: Cannot delete category, please try again later!" << RESET << '\n';
             break;
         }
+        // invalid input
         else {
-            cout << RED << "Invalid index, please retry: " << RESET;
+            std::cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     UI.returnToDashboard();
@@ -646,7 +652,6 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
 }
  
 void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) {
-    using namespace std;
     int choice{};
  
     if (category_list.size() == 0){
@@ -656,26 +661,22 @@ void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) 
     }
  
     std::string category_type = (type==1) ? "income source" : "expense category";
-    cout << "Enter " << category_type << " index to rename: ";
+    std::cout << "Enter " << category_type << " index to rename: ";
     while (true) {
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
+        std::cin >> choice;
         if (choice <= category_list.size() && choice > 0) {
             std::string new_name;
-            cout << "Enter " << category_list[choice-1].name << " new name: ";
-            cin.ignore(100, '\n');
-            getline(cin, new_name);
+            std::cout << "Enter " << category_list[choice-1].name << " new name: ";
+            std::cin.ignore(100, '\n');
+            std::getline(std::cin, new_name);
             if (CM.renameCategory(category_list[choice-1].id, new_name, type))
-                cout << GREEN << "Renamed successfully!" << RESET << '\n';
-            else cout << RED << "Rename unsuccessfully." << RESET << '\n';
+                std::cout << GREEN << "Renamed successfully!" << RESET << '\n';
+            else 
+                std::cout << RED << "Rename unsuccessfully." << RESET << '\n';
             break;
         }
         else {
-            cout << RED << "Invalid index, please retry: " << RESET;
+            std::cout << RED << "Invalid index, please retry: " << RESET;
         }
     }
     UI.returnToDashboard();
@@ -722,6 +723,7 @@ bool ConsoleUI::displayDashBoard() {
             break;
         case 0:
             UI.exitApp();
+            break;
     }
     return true;
 }
@@ -818,8 +820,8 @@ void ConsoleUI::categoryManagementMenu(int type) {
     DynamicArray<string> choices;
     std::string category_type = (type==1) ? "income source" : "expense category"; // FIX: "expense source" -> "expense category"
     choices.push_back("Add a new " + category_type);
-    choices.push_back("Delete a " + category_type);
-    choices.push_back("Rename a " + category_type);
+    choices.push_back("Delete an " + category_type);
+    choices.push_back("Rename an " + category_type);
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
@@ -909,7 +911,7 @@ void ConsoleUI::timeBasedStatistics() {
                 break;
             }
             else {
-                std:: cout << "Invalid date! Try again!" << "\n";
+                std::cout << "Invalid date! Try again!" << "\n";
             }
         }
  
@@ -925,7 +927,7 @@ void ConsoleUI::timeBasedStatistics() {
                 break;
             }
             else {
-                std:: cout << "Invalid date! Try again!\n";
+                std::cout << "Invalid date! Try again!\n";
             }
         }
  
@@ -986,8 +988,8 @@ void ConsoleUI::timeBasedStatistics() {
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
  
@@ -1042,7 +1044,7 @@ void ConsoleUI::walletBasedStatistics() {
                 break;
             }
             else {
-                std:: cout << "Invalid date! Try again!\n";
+                std::cout << "Invalid date! Try again!\n";
             }
         }
  
@@ -1058,7 +1060,7 @@ void ConsoleUI::walletBasedStatistics() {
                 break;
             }
             else {
-                std:: cout << "Invalid date! Try again!\n";
+                std::cout << "Invalid date! Try again!\n";
             }
         }
  
@@ -1139,8 +1141,8 @@ void ConsoleUI::walletBasedStatistics() {
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
  
@@ -1232,8 +1234,8 @@ void ConsoleUI::annualOverview() {
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
 //HuynhNhan
@@ -1326,8 +1328,8 @@ void ConsoleUI::annualIncomeBreakdown() {
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
  
@@ -1420,7 +1422,7 @@ void ConsoleUI::annualExpenseBreakdown() {
  
     std::cerr << "Press any key to return to dashboard ";
     char c;
-    cin >> c;
-    cin.ignore();
+    std::cin >> c;
+    std::cin.ignore();
     return;
 }
