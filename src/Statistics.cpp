@@ -17,7 +17,7 @@ bool Statistics::inputValidateDate(Date startDate, Date endDate)
     {
         std::cout << "Enter start date (dd mm yyyy): ";
         std::cin >> startDate.day >> startDate.month >> startDate.year;
-        if (endDate.isValidDate())
+        if (startDate.isValidDate())
         {
             break;
         }
