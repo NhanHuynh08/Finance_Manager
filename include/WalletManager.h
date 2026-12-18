@@ -28,7 +28,7 @@ public:
     ~WalletManager(); 
 
     // Add a new wallet
-    bool addWallet(const string& name, const long long balance);
+    bool addWallet(const string& name);
     // Delete a wallet
     int deleteWallet(const string& id, bool force = false);
     // Edit a wallet name

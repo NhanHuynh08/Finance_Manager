@@ -437,7 +437,6 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
 void ConsoleUI::newWallet() {
     using namespace std;
     std::string wallet_name{};
-    long long balance{};
     cout << "Enter new wallet name (or 0 to cancel): ";
     cin.ignore(100, '\n');
     getline(cin, wallet_name);
@@ -445,9 +444,7 @@ void ConsoleUI::newWallet() {
         UI.walletManagementMenu();
         return;
     }
-    cout << "Enter wallet balance: ";
-    cin >> balance;
-    if (WM.addWallet(wallet_name, balance)) cout << GREEN << "Wallet added successfully!" << RESET << '\n';
+    if (WM.addWallet(wallet_name)) cout << GREEN << "Wallet added successfully!" << RESET << '\n';
     else cout << RED << "Error: please try again!" << RESET << '\n'; 
     UI.returnToDashboard();
     return;
@@ -469,8 +466,38 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
             return;
         }
         if (choice <= wallet_list.size() && choice > 0) {
-            WM.deleteWallet(wallet_list[choice-1].id);
-            cout << GREEN << "Wallet deleted!" << RESET << '\n'; // NEW
+            int num=WM.deleteWallet(wallet_list[choice-1].id);
+            if (num == -1) {
+                if (wallet_list.size() < 2) {
+                    cout << RED << "Cannot delete: this is your only wallet and it still has money!" << RESET << '\n';
+                    break;
+                }
+                cout << "Wallet " << wallet_list[choice-1].name << " still has " << formatMoney(wallet_list[choice-1].balance)<<" VND. Enter the index of the wallet to transfer it to: ";
+                int to{};
+                while (true) {
+                    cin >> to;
+                    if (to >= 1 && to <= wallet_list.size() && to != choice) break;
+                    cout << RED << "Invalid index, please retry: " << RESET;
+                }
+                WM.updateBalance(wallet_list[to-1].id, wallet_list[to-1].balance + wallet_list[choice-1].balance);
+                WM.updateBalance(wallet_list[choice-1].id, 0);
+                num= WM.deleteWallet(wallet_list[choice-1].id);
+            }  
+            if (num > 0) {
+                string ans;
+                cout << "There are " << num << " recurring transactions attached to " << wallet_list[choice-1].name
+                     << ", do you still want to delete this wallet? (YES/...): ";
+                cin.ignore(1000,'\n');
+                getline(cin,ans);
+                if (ans == "YES") {
+                    WM.deleteWallet(wallet_list[choice-1].id, true);
+                    cout << GREEN << "Wallet deleted!" << RESET << '\n';
+                } else {
+                    cout << "Cancelled. Wallet kept." << '\n';
+                }
+            }
+            else if (num == 0) cout << GREEN << "Wallet deleted!" << RESET << '\n';
+            else cout << RED << "Cannot delete this wallet!" << RESET << '\n';
             break;
         }
         else {

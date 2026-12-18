@@ -149,32 +149,24 @@ TransactionManager::~TransactionManager(){
 
 bool TransactionManager::addTransaction(const string& wallet_id, const string& category_id, const long long& amount,
                                         const Date& date, const string& note, const int type) {
+    long long lastBalanceW=WM.getBalance(wallet_id);
+    long long lastBalanceC=CM.getCategoryBalance(category_id,type);
     if (
         amount <= 0 || ( type != 0 && type != 1) || 
-        WM.getBalance(wallet_id) == -1 || 
+        lastBalanceW == -1 || 
         CM.findIndex(category_id, type) == -1 || 
-        (type == 0 && WM.getBalance(wallet_id) - amount < 0)
+        (type == 0 && lastBalanceC - amount < 0)
         ){
         return false;
     }
+    if(lastBalanceW<0) return false;
     Transaction ts;
-    if(type==1){
-        ts.id="IN" + to_string(inCount);
-        inCount++;
-    }
-    else{
-        ts.id="EX" + to_string(exCount);
-        exCount++;
-    }
     ts.wallet_id=wallet_id;
     ts.category_id=category_id;
     ts.amount=amount;
     ts.date=date;
     ts.note=note;
     ts.type=type;
-    long long lastBalanceW=WM.getBalance(wallet_id);
-    long long lastBalanceC=CM.getCategoryBalance(category_id,type);
-    if(lastBalanceC<-0.5|| lastBalanceW<-0.5) return false;
     long long totalW = (type==1) ? lastBalanceW+amount:lastBalanceW-amount;
     long long totalC = lastBalanceC+amount;
     bool ok= WM.updateBalance(wallet_id,totalW)
@@ -183,6 +175,14 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
         WM.updateBalance(wallet_id,lastBalanceW);
         CM.updateCategory(category_id,lastBalanceC,type);
         return ok;
+    }
+    if(type==1){
+        ts.id="IN" + to_string(inCount);
+        inCount++;
+    }
+    else{
+        ts.id="EX" + to_string(exCount);
+        exCount++;
     }
     TransactionData.push_back(ts);
     saveTransactionManager();

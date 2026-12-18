@@ -32,8 +32,8 @@ WalletManager::WalletManager() { // load data to WalletManager each call (run ap
     loadWallets(); 
     if (isFirstTime){ 
         isFirstTime=false;
-        addWallet("MB Bank", 1000000);  // auto having this pointer 
-        addWallet("Physical wallet", 500000);   
+        addWallet("MB Bank");  // auto having this pointer 
+        addWallet("Physical wallet");   
     }
 }
 
@@ -42,8 +42,8 @@ WalletManager::~WalletManager(){
 }
 
 
-bool WalletManager::addWallet(const string& name, const long long balance){ 
-    if (name.empty() || balance < 0){ 
+bool WalletManager::addWallet(const string& name){ 
+    if (name.empty()){ 
         return false; 
     }
     Wallet w; 
@@ -54,7 +54,7 @@ bool WalletManager::addWallet(const string& name, const long long balance){
         num = "0" + num; 
     }
     w.id += num; 
-    w.balance = balance; 
+    w.balance =0; 
     WalletData.push_back(w); 
     saveWallets(); 
     return true; 
@@ -66,12 +66,13 @@ int WalletManager::deleteWallet(const string& id, bool force){
     int i = 0; 
     for (; i < WalletData.size(); i++){ 
         if (id == WalletData[i].id){ 
-            if (!force){ 
-                for (int j = 0; j < TM.RecurringData.size(); ++j){ 
-                    if (id == TM.RecurringData[j].wallet_id) ++remain_recurring; 
+            if(WalletData[i].balance>0) return -1;
+            if(!force){
+                for (int j = 0; j < TM.RecurringData.size(); ++j){
+                    if (id == TM.RecurringData[j].wallet_id) ++remain_recurring;
                 }
-                if (remain_recurring != 0) return remain_recurring;
-            } 
+                if(remain_recurring!=0) return remain_recurring;
+                }
             break; 
         }
     }
