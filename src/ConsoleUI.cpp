@@ -19,6 +19,16 @@ static const std::string YELLOW = "\033[33m";
 static const std::string MAGENTA = "\033[35m";
 static const std::string GRAY = "\033[90m";
 static const std::string WHITE = "\033[97m";
+// ==================== HÀM BỐ CỤC =========================
+std::string center(const std::string& s, int width) {
+    int len = s.length();
+    if (width <= len) {
+        return s.substr(0, width - 3) + "...";
+    }
+    int left_padding = (width - len) / 2 - 1;
+    int right_padding = width - len - left_padding;
+    return std::string(left_padding, ' ') + s + std::string(right_padding, ' ');
+}
 
  
 void ConsoleUI::clearScreen() {
@@ -45,12 +55,6 @@ void ConsoleUI::exitApp() {
  
 static std::string cut(const std::string& s, int w) {
     return (int)s.size() > w ? s.substr(0, w - 2) + ".." : s;
-}
-static void printSepTemp(DynamicArray<int>& w) {
-    for (int i=0; i<w.size(); i++) {
-        std::cout << "+" << std::string(w[i] + 2, '-');
-    }
-    std::cout << "+\n";
 }
 
 static void printSep(const int w[], int n) {
@@ -98,21 +102,24 @@ static void printBanner(const std::string& text, int w) {
     int right = w - (int)t.size() - left;
     if (left < 0) left = 0;
     if (right < 0) right = 0;
-    std::cout << CYAN << std::string(left, '=') << t << std::string(right, '=') << RESET << '\n';
+    std::cout << CYAN << BOLD << std::string(left, '=') << t << std::string(right, '=') << RESET << '\n';
 }
  
 void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
     // NEW: in dạng bảng
     const int wNo = 4, wName = 20, wBal = 36;
     const int widths[] = {wNo, wName, wBal};
-    std::cout << "Wallet list: " << '\n';
+    const int wTitle[1] = {wNo + wName + wBal + 6};
+    const std::string title = "WALLET LIST";
+    printSep(wTitle, 1);
+    std::cout << "| " << YELLOW << center(title, wTitle[0]) << RESET << " |\n";
     printSep(widths, 3);
     std::cout << "| " << std::left  << std::setw(wNo)   << "No"
               << " | " << std::setw(wName) << "Wallet"
               << " | " << std::right << std::setw(wBal) << "Balance (VND)" << " |\n";
     printSep(widths, 3);
     for (int i=0; i<wallet_list.size(); i++) {
-        std::cout << "| " << std::right << std::setw(wNo) << i+1
+        std::cout << "| " << std::left << std::setw(wNo) << i+1
                   << " | " << std::left  << std::setw(wName) << cut(wallet_list[i].name, wName)
                   << " | " << std::right << std::setw(wBal)  << formatMoney(wallet_list[i].balance) << " |\n";
     }
@@ -123,14 +130,17 @@ void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
 void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
     const int wNo = 4, wName = 20, wAmt = 36;
     const int width[] = {wNo, wName, wAmt};
-    cout << "Category list:" << '\n';
+    const int wTitle[1] = {wNo + wName + wAmt + 6};
+    printSep(wTitle, 1);
+    const std::string title = "CATEGORY LIST"; 
+    std::cout << "| " << YELLOW << BOLD << center(title, wTitle[0]) << RESET << " |\n";
     printSep(width, 3);
     cout << "| " << std::left  << std::setw(wNo)   << "No"
          << " | " << std::setw(wName) << "Category"
          << " | " << std::right << std::setw(wAmt) << "Amount (VND)" << " |\n";
     printSep(width, 3);
     for (int i=0; i<category_list.size(); i++) {
-        std::cout << "| " << std::right << std::setw(wNo) << i+1
+        std::cout << "| " << std::left << std::setw(wNo) << i+1
                   << " | " << std::left  << std::setw(wName) << cut(category_list[i].name, wName)
                   << " | " << std::right << std::setw(wAmt)  << formatMoney((long long)category_list[i].amount) << " |\n";
     }
@@ -143,7 +153,7 @@ int ConsoleUI::userChoice(DynamicArray<std::string>& choices) {
     for (int i=0; i<choices.size(); i++) {
        std::cout << "  [" << i+1 << "] " << choices[i] << '\n';
     }
-    std::cout << "  [0] EXIT" << '\n';
+    std::cout << RED << "  [0] EXIT" << RESET << '\n';
     std::cout << std::string(width, '=') << '\n';
     std::cout << "Type your choice here: ";
     int user_choice{};
@@ -297,17 +307,20 @@ int dateToInt(const Date& d) {
  
 // Recurring transaction features
 void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
-    std::string transaction_type = (type==1) ? "income" : "expense";
-    std::cout << "Monthly " << transaction_type << " list: " << '\n';
     const int wNo = 4, wDate = 10, wAmt = 26, wNote = 30;
+    const int wTitle[1] = {wNo + wDate + wAmt + wNote + 9};
+    const int width[4] = {wNo, wDate, wAmt, wNote};
+    const std::string title = (type==1) ? "MONTHLY INCOME LIST" : "MONTHLY EXPENSE LIST";
+    std::string transaction_type = (type==1) ? "income" : "expense";
+    printSep(wTitle, 1);
+    std::cout << "| " << YELLOW << BOLD << center(title, wTitle[0]) << RESET << " |\n";
  
-    DynamicArray<int> sep; sep.push_back(wNo); sep.push_back(wDate); sep.push_back(wAmt); sep.push_back(wNote);
-    printSepTemp(sep);
+    printSep(width, 4);
     std::cout << "| "  << std::left << std::setw(wNo) << "No"
               << " | " << std::left << std::setw(wDate) << "Date"
               << " | " << std::right << std::setw(wAmt) << "Amount"
               << " | " << std::left << std::setw(wNote) << "Note" << " |\n";
-    printSepTemp(sep);
+    printSep(width, 4);
     for (int i=0; i<monthly_transaction_list.size(); i++) {
         Date& d = monthly_transaction_list[i].nextday;
         std::ostringstream ds; // ghép ngày thành dd/mm/yyyy
@@ -318,7 +331,7 @@ void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transacti
                   << " | " << std::right << std::setw(wAmt) << formatMoney(monthly_transaction_list[i].amount)
                   << " | " << std::left << std::setw(wNote) << cut(monthly_transaction_list[i].note, wNote) << " |\n";
     }
-    printSepTemp(sep);
+    printSep(width, 4);
     return;
 }
  

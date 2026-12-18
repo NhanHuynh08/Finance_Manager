@@ -218,7 +218,7 @@ bool TransactionManager::addTransaction(const string& wallet_id, const string& c
 bool TransactionManager::getAllTransaction(DynamicArray<Transaction>& Transactions, int type){
     Transactions.clear();
     for (int i = 0; i < TransactionData.size(); ++i){
-        if(TransactionData[i].type == type){
+        if(TransactionData[i].type == type && TransactionData[i].category_id != "INTERNAL_TRANSFER"){
             Transactions.push_back(TransactionData[i]);
         }
     }
