@@ -106,13 +106,18 @@ static void printBanner(const std::string& text, int w) {
 }
  
 void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
+    // data processing
+    long long totalBalance{};
+    for (int i=0; i<wallet_list.size(); i++) {
+        totalBalance += wallet_list[i].balance;
+    }
     // NEW: in dạng bảng
     const int wNo = 4, wName = 20, wBal = 36;
     const int widths[] = {wNo, wName, wBal};
     const int wTitle[1] = {wNo + wName + wBal + 6};
     const std::string title = "WALLET LIST";
     printSep(wTitle, 1);
-    std::cout << "| " << YELLOW << center(title, wTitle[0]) << RESET << " |\n";
+    std::cout << "| " << YELLOW << BOLD << center(title, wTitle[0]) << RESET << " |\n";
     printSep(widths, 3);
     std::cout << "| " << std::left  << std::setw(wNo)   << "No"
               << " | " << std::setw(wName) << "Wallet"
@@ -124,7 +129,10 @@ void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
                   << " | " << std::right << std::setw(wBal)  << formatMoney(wallet_list[i].balance) << " |\n";
     }
     printSep(widths, 3);
+    std::cout << "| " << BOLD << std::left << std::setw(wNo + wName) << "Total balance: " 
+              << std::right << std::setw(wBal) << GREEN << formatMoney(totalBalance) << RESET << " |\n"; // NEW
     std::cout << std::left; // trả căn lề về mặc định
+    printSep(wTitle, 1);
     return;
 }
 void ConsoleUI::printCategoryList(DynamicArray<Category>& category_list) {
@@ -744,11 +752,8 @@ void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) 
 bool ConsoleUI::displayDashBoard() {
     UI.clearScreen();
     std::string title = "DASHBOARD";
-    DynamicArray<Wallet> wallet_list; long long total_balance{}; // FIX: int -> long long
+    DynamicArray<Wallet> wallet_list;
     WM.getAllWallet(wallet_list);
-    for (int i=0; i<wallet_list.size(); i++) {
-        total_balance+=wallet_list[i].balance;
-    }
     DynamicArray<string> choices;
     choices.push_back("Wallet Management");
     choices.push_back("Expense Management");
@@ -756,7 +761,6 @@ bool ConsoleUI::displayDashBoard() {
     choices.push_back("Statistics view");
  
     printTitle(title);
-    std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
     int remaining_recurring = TM.check_Recurring();
     if (remaining_recurring > 0) {
@@ -791,11 +795,9 @@ void ConsoleUI::transactionManagementMenu(int type) {
     //get and process data
     std::string transaction_type = (type==1) ? "Income" : "Expense";
     std::string title = (type==1) ? "INCOME MANAGEMENT MENU" : "EXPENSE MANAGEMENT MENU";
-    DynamicArray<Wallet> wallet_list; long long total_balance{}; // FIX: int -> long long
+    DynamicArray<Wallet> wallet_list;
     WM.getAllWallet(wallet_list);
-    for (int i=0; i<wallet_list.size(); i++) {
-        total_balance+=wallet_list[i].balance;
-    }
+
     DynamicArray<string> choices;
     choices.push_back("Add a new " + transaction_type);
     choices.push_back(transaction_type +  " history");
@@ -805,7 +807,6 @@ void ConsoleUI::transactionManagementMenu(int type) {
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
-    std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
     int navigation = userChoice(choices);
     switch (navigation) {
@@ -836,11 +837,8 @@ void ConsoleUI::walletManagementMenu() {
     UI.clearScreen();
     //get and process data
     std::string title = "WALLET MANAGEMENT MENU";
-    DynamicArray<Wallet> wallet_list; long long total_balance{};
+    DynamicArray<Wallet> wallet_list;
     WM.getAllWallet(wallet_list);
-    for (int i=0; i<wallet_list.size(); i++) {
-        total_balance+=wallet_list[i].balance;
-    }
     DynamicArray<string> choices;
     choices.push_back("Add a new wallet");
     choices.push_back("Delete a wallet");
@@ -848,7 +846,6 @@ void ConsoleUI::walletManagementMenu() {
     choices.push_back("Return to dashboard");
     //screen
     printTitle(title);
-    std::cout << BOLD << "Total balance: " << GREEN << formatMoney(total_balance) << " VND" << RESET << "\n\n"; // NEW
     printWalletList(wallet_list);
     int navigation = userChoice(choices);
     switch (navigation) {
