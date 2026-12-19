@@ -12,7 +12,7 @@ int Date::getDay_of_Month() const{
 }
 
 bool Date::isValidDate() const { 
-    if (month > 12 || month < 1 || year < 1) return false; 
+    if (month > 12 || month < 1 || year < 1800 || year > 3000) return false; 
     int valid_date = getDay_of_Month(); 
     return (day >= 1 && day <= valid_date); 
 

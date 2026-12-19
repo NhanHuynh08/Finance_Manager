@@ -637,7 +637,7 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                 std::cout << GREEN << "Wallet deleted!" << RESET << '\n';
             // failed
             else 
-                std::cout << RED << "Cannot delete this wallet!" << RESET << '\n';
+                std::cout << RED << "Cancel delete this wallet!" << RESET << '\n';
             break;
         }
         // invalid input
@@ -824,6 +824,7 @@ bool ConsoleUI::displayDashBoard() {
     UI.clearScreen();
     std::string title = "DASHBOARD";
     DynamicArray<Wallet> wallet_list;
+    int remaining_recurring = TM.check_Recurring();
     WM.getAllWallet(wallet_list);
     DynamicArray<string> choices;
     choices.push_back("Wallet Management");
@@ -833,7 +834,6 @@ bool ConsoleUI::displayDashBoard() {
  
     printTitle(title);
     printWalletList(wallet_list);
-    int remaining_recurring = TM.check_Recurring();
     if (remaining_recurring > 0) {
         std::cout << RED << BOLD << "You have " << remaining_recurring << " monthly expense unpaid." << RESET << '\n';
     }
