@@ -310,11 +310,15 @@ void ConsoleUI::transactionHistory(int type) {
     for (int i=0; i<transaction_list.size(); i++) {
         Date& d = transaction_list[i].date;
         std::ostringstream ds; 
+        std::string wName = WM.getNameByID(transaction_list[i].wallet_id);
+        if (wName.empty()) wName = transaction_list[i].wallet_name;
+        std::string cName = CM.getNamebyID(transaction_list[i].category_id, type);
+        if (cName.empty()) cName = transaction_list[i].category_name;
         ds << std::setfill('0') << std::setw(2) << d.day << '/'
            << std::setw(2) << d.month << '/' << d.year;
         std::cout << "| " << std::left  << std::setw(wDate)   << ds.str()
-                  << " | " << std::left  << std::setw(wWallet) << cut(transaction_list[i].wallet_name, wWallet)
-                  << " | " << std::left  << std::setw(wCat)    << cut(transaction_list[i].category_name, wCat)
+                  << " | " << std::left  << std::setw(wWallet) << cut(wName, wWallet)
+                  << " | " << std::left  << std::setw(wCat)    << cut(cName, wCat)
                   << " | " << std::right << std::setw(wAmt)    << formatMoney(transaction_list[i].amount)
                   << " | " << std::left  << std::setw(wNote)   << cut(transaction_list[i].note, wNote) << " |\n";
     }
