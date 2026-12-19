@@ -32,8 +32,8 @@ WalletManager::WalletManager() { // load data to WalletManager each call (run ap
     loadWallets(); 
     if (isFirstTime){ 
         isFirstTime=false;
-        addWallet("MB Bank");  // auto having this pointer 
-        addWallet("Physical wallet");   
+        addWallet("MB Bank", 100000);  // auto having this pointer 
+        addWallet("Physical wallet", 5000000);   
     }
 }
 
@@ -49,7 +49,7 @@ WalletManager::~WalletManager(){
 }
 
 
-bool WalletManager::addWallet(const string& name){ 
+bool WalletManager::addWallet(const string& name, long long amount){ 
     if (name.empty()){ 
         return false; 
     }
@@ -61,7 +61,7 @@ bool WalletManager::addWallet(const string& name){
         num = "0" + num; 
     }
     w.id += num; 
-    w.balance =0; 
+    w.balance =amount; 
     WalletData.push_back(w); 
     saveWallets(); 
     return true; 

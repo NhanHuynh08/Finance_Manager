@@ -28,7 +28,7 @@ public:
 
     string getNameByID(const string& id); 
     // Add a new wallet
-    bool addWallet(const string& name);
+    bool addWallet(const string& name, long long balance);
 
     // Delete a wallet
     // return -1 if balance>0
