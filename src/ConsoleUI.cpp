@@ -227,7 +227,13 @@ void ConsoleUI::addTransaction(int type) {
             UI.transactionManagementMenu(type);
             return;
         }
-        if (choice > 0 && choice <= (int)wallet_list.size()) break;
+        if (choice > 0 && choice <= (int)wallet_list.size()) {
+            if (type == 0 && WM.getBalance(wallet_list[choice-1].id) <= 0) {
+                std::cout << RED << "Selected wallet has 0 balance! Choose another wallet (or 0 to cancel): " << RESET;
+                continue;
+            }
+            break;
+        }
         std::cout << RED << "Invalid input, please retry: " << RESET;
     }
     std::string wallet_id = wallet_list[choice-1].id;
@@ -249,18 +255,22 @@ void ConsoleUI::addTransaction(int type) {
     std::string category_id = category_list[choice-1].id;
     long long amount{}; std::string note{}; 
     std::cout << std::string(width, '-') << '\n'; // NEW
-    std::cout << "Amount: ";
+    std::cout << "Amount (or 0 to cancel): ";
     while (true) {
-        if (!(std::cin >> amount) || amount <= 0) {
+        if (!(std::cin >> amount) || amount < 0) {
             std::cin.clear();
             std::cin.ignore(1000, '\n');
-            std::cout << RED << "Invalid amount, please retry: " << RESET;
+            std::cout << RED << "Invalid amount, please retry (or 0 to cancel): " << RESET;
             continue;
         }
-        std::cin.ignore(1000, '\n');         
+        std::cin.ignore(1000, '\n');
+        if (amount == 0) {
+            UI.transactionManagementMenu(type);
+            return;
+        }
         if (type == 0 && amount > balance) {  
             std::cout << RED << "Not enough balance (current: " << formatMoney(balance)
-                      << "), please retry: " << RESET;
+                      << "), please retry (or 0 to cancel): " << RESET;
             continue;
         }
         break;
