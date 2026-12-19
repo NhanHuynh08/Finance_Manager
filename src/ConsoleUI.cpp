@@ -641,7 +641,7 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                 std::cout << GREEN << "Wallet deleted!" << RESET << '\n';
             // failed
             else 
-                std::cout << RED << "Cancel delete this wallet!" << RESET << '\n';
+                std::cout << RED << "Wallet deletion cancelled!" << RESET << '\n';
             break;
         }
         // invalid input
