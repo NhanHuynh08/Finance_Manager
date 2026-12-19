@@ -231,6 +231,7 @@ void ConsoleUI::addTransaction(int type) {
         std::cout << RED << "Invalid input, please retry: " << RESET;
     }
     std::string wallet_id = wallet_list[choice-1].id;
+    long long balance = WM.getBalance(wallet_id);
     std::cout << '\n'; // NEW
     printCategoryList(category_list);
     std::cout << std::string(width, '-') << '\n';
@@ -249,10 +250,21 @@ void ConsoleUI::addTransaction(int type) {
     long long amount{}; std::string note{}; 
     std::cout << std::string(width, '-') << '\n'; // NEW
     std::cout << "Amount: ";
-    while (!(std::cin >> amount) || amount <= 0) { // NEW: chặn nhập sai số tiền
-        std::cin.clear();
-        std::cin.ignore(1000, '\n');
-        std::cout << RED << "Invalid amount, please retry: " << RESET;
+    std::cout << "Amount: ";
+    while (true) {
+        if (!(std::cin >> amount) || amount <= 0) {
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << RED << "Invalid amount, please retry: " << RESET;
+            continue;
+        }
+        std::cin.ignore(1000, '\n');         
+        if (type == 0 && amount > balance) {  
+            std::cout << RED << "Not enough balance (current: " << formatMoney(balance)
+                      << "), please retry: " << RESET;
+            continue;
+        }
+        break;
     }
  
     Date date;
