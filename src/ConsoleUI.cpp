@@ -268,7 +268,7 @@ void ConsoleUI::addTransaction(int type) {
             std::cout << RED << "Invalid date! Try again!" << RESET << '\n';
         }
         else if(Date::compared(date,current_date)==1){
-            std::cout << RED << "Date cannot is in future! Try again!" << RESET << '\n';
+            std::cout << RED << "Date cannot be in the future! Try again!" << RESET << '\n';
         }
         else {
             break;
