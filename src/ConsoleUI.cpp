@@ -250,7 +250,6 @@ void ConsoleUI::addTransaction(int type) {
     long long amount{}; std::string note{}; 
     std::cout << std::string(width, '-') << '\n'; // NEW
     std::cout << "Amount: ";
-    std::cout << "Amount: ";
     while (true) {
         if (!(std::cin >> amount) || amount <= 0) {
             std::cin.clear();
