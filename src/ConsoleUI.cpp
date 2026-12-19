@@ -334,30 +334,63 @@ void ConsoleUI::transactionHistory(int type) {
  
 // Recurring transaction features
 void ConsoleUI::printRecurringTransaction(int type, const DynamicArray<Month_Transaction>& monthly_transaction_list){
-    const int wNo = 4, wDate = 10, wAmt = 26, wNote = 30;
-    const int wTitle[1] = {wNo + wDate + wAmt + wNote + 9};
-    const int width[4] = {wNo, wDate, wAmt, wNote};
+    const int wNo = 3, wNext = 10, wEnd = 10, wWallet = 11, wCat = 11, wNote = 12, wStatus = 6;
+    int wAmt = 12;
+    for (int i = 0; i < monthly_transaction_list.size(); i++) {
+        wAmt = std::max(wAmt, (int)formatMoney(monthly_transaction_list[i].amount).size());
+    }
+    const int colWidths[8] = {wNo, wNext, wEnd, wWallet, wCat, wAmt, wNote, wStatus};
+    const int wTitle[1] = {wNo + wNext + wEnd + wWallet + wCat + wAmt + wNote + wStatus + 21};
     const std::string title = (type==1) ? "MONTHLY INCOME LIST" : "MONTHLY EXPENSE LIST";
+
+    auto fmtDate = [](const Date& d) {
+        std::ostringstream ds;
+        ds << std::setfill('0') << std::setw(2) << d.day << '/'
+           << std::setw(2) << d.month << '/' << std::setw(4) << d.year;
+        return ds.str();
+    };
+
     printSep(wTitle, 1);
     std::cout << "| " << YELLOW << BOLD << center(title, wTitle[0]) << RESET << " |\n";
- 
-    printSep(width, 4);
-    std::cout << "| "  << std::left << std::setw(wNo) << "No"
-              << " | " << std::left << std::setw(wDate) << "Date"
-              << " | " << std::right << std::setw(wAmt) << "Amount"
-              << " | " << std::left << std::setw(wNote) << "Note" << " |\n";
-    printSep(width, 4);
+
+    printSep(colWidths, 8);
+    std::cout << "| "  << std::left  << std::setw(wNo)     << "No"
+              << " | " << std::left  << std::setw(wNext)   << "Next Date"
+              << " | " << std::left  << std::setw(wEnd)    << "End Date"
+              << " | " << std::left  << std::setw(wWallet) << "Wallet"
+              << " | " << std::left  << std::setw(wCat)    << "Category"
+              << " | " << std::right << std::setw(wAmt)    << "Amount"
+              << " | " << std::left  << std::setw(wNote)   << "Note"
+              << " | " << std::left  << std::setw(wStatus) << "Status" << " |\n";
+    printSep(colWidths, 8);
+
+    Date today = Date::get_current_date();
     for (int i=0; i<monthly_transaction_list.size(); i++) {
-        const Date& d = monthly_transaction_list[i].nextday;
-        std::ostringstream ds; // ghép ngày thành dd/mm/yyyy
-        ds << std::setfill('0') << std::setw(2) << d.day << '/'
-           << std::setw(2) << d.month << '/' << d.year;
-        std::cout << "| " << std::left << std::setw(wNo) << i+1
-                  << " | " << std::left << std::setw(wDate) << ds.str()
-                  << " | " << std::right << std::setw(wAmt) << formatMoney(monthly_transaction_list[i].amount)
-                  << " | " << std::left << std::setw(wNote) << cut(monthly_transaction_list[i].note, wNote) << " |\n";
+        const Month_Transaction& mt = monthly_transaction_list[i];
+        std::string nextStr = fmtDate(mt.nextday);
+        std::string endStr  = (mt.end.year == 1) ? "Infinite" : fmtDate(mt.end);
+        std::string wName   = WM.getNameByID(mt.wallet_id);
+        std::string cName   = CM.getNamebyID(mt.category_id, type);
+        bool isUnpaid = (type == 0) &&
+                        (mt.end.year == 1 || Date::compared(mt.nextday, mt.end) <= 0) &&
+                        (Date::compared(mt.nextday, today) <= 0);
+
+        std::cout << "| "  << std::left  << std::setw(wNo)     << i+1
+                  << " | " << std::left  << std::setw(wNext)   << nextStr
+                  << " | " << std::left  << std::setw(wEnd)    << endStr
+                  << " | " << std::left  << std::setw(wWallet) << cut(wName, wWallet)
+                  << " | " << std::left  << std::setw(wCat)    << cut(cName, wCat)
+                  << " | " << std::right << std::setw(wAmt)    << formatMoney(mt.amount)
+                  << " | " << std::left  << std::setw(wNote)   << cut(mt.note, wNote)
+                  << " | " << (isUnpaid ? (RED + BOLD) : GREEN)
+                  << std::left << std::setw(wStatus) << (isUnpaid ? "UNPAID" : "Active")
+                  << RESET << " |\n";
     }
-    printSep(width, 4);
+    printSep(colWidths, 8);
+    if (monthly_transaction_list.size() == 0) {
+        std::cout << "(No monthly transactions yet)\n";
+    }
+    std::cout << std::left;
     return;
 }
  
