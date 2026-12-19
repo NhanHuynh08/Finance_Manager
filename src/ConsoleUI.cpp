@@ -614,8 +614,33 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
         // valid input
         if (choice <= wallet_list.size() && choice > 0) {
             string chosenId = wallet_list[choice-1].id;
-            int result = WM.deleteWallet(chosenId);
+
+            // Check attached recurring transactions BEFORE transferring any funds
+            TM.cleanRecurring();
+            int remain_recurring = 0;
+            for (int i = 0; i < TM.RecurringData.size(); ++i) {
+                if (TM.RecurringData[i].wallet_id == chosenId) ++remain_recurring;
+            }
+            bool forceDelete = false;
+            if (remain_recurring > 0) {
+                string confirmMessage;
+                std::cout << "There are " << remain_recurring << " recurring transactions attached to " << wallet_list[choice-1].name
+                     << ", do you still want to delete this wallet? (YES/...): ";
+                std::cin.ignore(1000, '\n');
+                std::getline(std::cin, confirmMessage);
+                if (confirmMessage != "YES") {
+                    std::cout << RED << "Wallet deletion cancelled!" << RESET << '\n';
+                    break;
+                }
+                forceDelete = true;
+            }
+
+            int result = WM.deleteWallet(chosenId, forceDelete);
             if (result == -1) {
+                if (wallet_list.size() <= 1) {
+                    std::cout << RED << "Cannot transfer funds: no other wallet exists. Wallet deletion cancelled!" << RESET << '\n';
+                    break;
+                }
                 std::cout << "You must transfer all remaining funds to another wallet before deleting " << wallet_list[choice-1].name << ".\n"
                      << "Enter the destination wallet number (or 0 to cancel): ";
                 int to{};
@@ -629,8 +654,8 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                     }
                     // cancel
                     if (to == 0) {
-                        std::cout << "Wallet deletion cancelled.\n";
-                        returnToDashboard();
+                        std::cout << RED << "Wallet deletion cancelled!" << RESET << '\n';
+                        UI.returnToDashboard();
                         return;
                     }
                     // valid input
@@ -642,14 +667,14 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                                 << "Please try again" << RESET << '\n';
                             // return to dashboard on press
                             std::cerr << "Press any key to return to dashboard ";
-                            std:: cin.ignore();
+                            std::cin.ignore();
                             char c;
                             std::cin >> c;
                             std::cin.ignore();
                             return;
                         }
                         // success transfer
-                        result = WM.deleteWallet(chosenId);
+                        result = WM.deleteWallet(chosenId, forceDelete);
                         break;
                     }
                     // invalid input
@@ -657,17 +682,6 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
                         std::cout << RED << "Invalid index, please retry (or 0 to cancel): " << RESET;
                     }
                 }
-            }  
-            // recurring exist for this wallet
-            if (result > 0) {
-                string confirmMessage;
-                std::cout << "There are " << result << " recurring transactions attached to " << wallet_list[choice-1].name
-                     << ", do you still want to delete this wallet? (YES/...): ";
-                std::cin.ignore(1000,'\n');
-                std::getline(std::cin, confirmMessage);
- 
-                if (confirmMessage == "YES")
-                    result = WM.deleteWallet(wallet_list[choice-1].id, true);
             }
             // success
             if (result == 0) 
@@ -1190,7 +1204,6 @@ void ConsoleUI::walletBasedStatistics() {
 
     const int wNo = 4, wName = 16, wAmt = 14;
     const int widths[] = {wNo, wName, wAmt, wAmt, wAmt};
-    const int wTitle[1] = {wNo + wName + 3 * wAmt + 12};  
 
     std::cout << '\n';
     printBanner("WALLET SUMMARY", width);
