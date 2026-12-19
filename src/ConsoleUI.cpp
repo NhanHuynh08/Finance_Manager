@@ -6,6 +6,7 @@
 #include <cstdlib>   // NEW: system("cls")
 #include <thread>
 #include <chrono>
+#include <algorithm> // cho std::max
  
 using namespace std;
 
@@ -104,8 +105,6 @@ static void printBanner(const std::string& text, int w) {
     if (right < 0) right = 0;
     std::cout << CYAN << BOLD << std::string(left, '=') << t << std::string(right, '=') << RESET << '\n';
 }
- 
-#include <algorithm> // cho std::max
 
 void ConsoleUI::printWalletList(DynamicArray<Wallet>& wallet_list) {
     // data processing
@@ -213,18 +212,18 @@ void ConsoleUI::addTransaction(int type) {
     std::cout << std::string(width, '-') << '\n';
     std::cout << "Select a wallet (or 0 to cancel): "; 
     while (true) {
-        if (std::cin >> choice && choice<=wallet_list.size() && choice>0) {
-            break;
-        }
- 
-        if (choice == 0){
-            UI.transactionManagementMenu(type);
-        }
-        else {
-            std::cin.clear();            // NEW
-            std::cin.ignore(1000, '\n'); // NEW
+        if (!(std::cin >> choice)) {          // gõ chữ -> báo lỗi, không bị hiểu thành 0
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
             std::cout << RED << "Invalid input, please retry: " << RESET;
+            continue;
         }
+        if (choice == 0) {                    // hủy: về menu rồi thoát hàm này
+            UI.transactionManagementMenu(type);
+            return;
+        }
+        if (choice > 0 && choice <= (int)wallet_list.size()) break;
+        std::cout << RED << "Invalid input, please retry: " << RESET;
     }
     std::string wallet_id = wallet_list[choice-1].id;
     std::cout << '\n'; // NEW
@@ -281,6 +280,7 @@ void ConsoleUI::addTransaction(int type) {
         std::cout << RED << "Transaction failed, please retry." << RESET << '\n';
     }
     UI.returnToDashboard();
+    UI.displayDashBoard();  
     return;
 }
  
@@ -292,7 +292,7 @@ void ConsoleUI::transactionHistory(int type) {
     // NEW: in dạng bảng
     std::string title = (type==1) ? "INCOME HISTORY" : "EXPENSE HISTORY";
     printTitle(title);
-    const int wDate = 10, wWallet = 14, wCat = 14, wAmt = 14, wNote = 22;
+    const int wDate = 10, wWallet = 16, wCat = 16, wAmt = 16, wNote = 22;
     const int width[] = {wDate, wWallet, wCat, wAmt, wNote};
     printSep(width, 5);
     std::cout << "| " << std::left  << std::setw(wDate)   << "Date"
@@ -316,17 +316,12 @@ void ConsoleUI::transactionHistory(int type) {
     printSep(width, 5);
     if (transaction_list.size() == 0) std::cout << "(No transactions yet)\n";
     std::cerr << "Press any key to return to dashboard ";
-    char c;
     std::cin.ignore();
+    char c;
     std::cin >> c;
     std::cin.ignore();
     return;
 }
- 
-// convert Date to int for comparision
-int dateToInt(const Date& d) {
-        return d.year * 10000 + d.month * 100 + d.day;
-    };
  
 // Recurring transaction features
 void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
@@ -334,7 +329,6 @@ void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transacti
     const int wTitle[1] = {wNo + wDate + wAmt + wNote + 9};
     const int width[4] = {wNo, wDate, wAmt, wNote};
     const std::string title = (type==1) ? "MONTHLY INCOME LIST" : "MONTHLY EXPENSE LIST";
-    std::string transaction_type = (type==1) ? "income" : "expense";
     printSep(wTitle, 1);
     std::cout << "| " << YELLOW << BOLD << center(title, wTitle[0]) << RESET << " |\n";
  
@@ -428,19 +422,22 @@ void ConsoleUI::addRecurringTransaction(int type) {
     printWalletList(wallet_list);
     std::cout << std::string(width, '-') << '\n';
     std::cout << "Select a wallet (or 0 to cancel): "; 
+
     while (true) {
-        if (std::cin >> choice && choice<=wallet_list.size() && choice>0) {
-            break;
-        }
-        if (choice == 0){
-            UI.transactionManagementMenu(type);
-        }
-        else {
-            std::cin.clear();            
-            std::cin.ignore(1000, '\n'); 
+        if (!(std::cin >> choice)) {          // gõ chữ -> báo lỗi, không bị hiểu thành 0
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
             std::cout << RED << "Invalid input, please retry: " << RESET;
+            continue;
         }
+        if (choice == 0) {                    // hủy: về menu rồi thoát hàm này
+            UI.transactionManagementMenu(type);
+            return;
+        }
+        if (choice > 0 && choice <= (int)wallet_list.size()) break;
+        std::cout << RED << "Invalid input, please retry: " << RESET;
     }
+
     std::string wallet_id = wallet_list[choice-1].id;
     std::cout << '\n'; // NEW
     printCategoryList(category_list);
@@ -457,7 +454,7 @@ void ConsoleUI::addRecurringTransaction(int type) {
         }
     }
     std::string category_id = category_list[choice-1].id;
-    long long amount{}; Date date; std::string note{}; 
+    long long amount{}; std::string note{}; 
     std::cout << std::string(width, '-') << '\n'; // NEW
     std::cout << "Amount: ";
     while (!(std::cin >> amount) || amount <= 0) { // NEW: chặn nhập sai số tiền
@@ -474,10 +471,11 @@ void ConsoleUI::addRecurringTransaction(int type) {
     else {
         std::cout << RED << "Failed to add monthly " << transaction_type << ", please try again." << RESET << '\n';
     }
-    //UI.returnToDashboard();
-    UI.displayDashBoard();
+    UI.returnToDashboard();   // đếm ngược 3 2 1
+    UI.displayDashBoard();    // mở lại dashboard
     return;
 }
+
 void ConsoleUI::deleteRecurringTransaction(int type) {
     UI.clearScreen();
     DynamicArray<Month_Transaction> monthly_transaction_list; int choice{};
@@ -493,7 +491,7 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
     }
     printRecurringTransaction(type, monthly_transaction_list);
     std::cout << std::string(width, '-') << '\n';
-    std::cout << "Enter monthly " << transaction_type << " index to delete (or 0 to cancel): " << "\n";
+    std::cout << "Enter monthly " << transaction_type << " index to delete (or 0 to cancel): ";
     while (true) {
         if (!(std::cin >> choice)) {
             std::cin.clear();
@@ -503,6 +501,7 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
         }
         if (choice == 0){
             UI.transactionManagementMenu(type);
+            return;
         }
         if (choice <= monthly_transaction_list.size() && choice > 0) {
             TM.deleteMonth_Transaction(monthly_transaction_list[choice-1].id);
@@ -514,6 +513,7 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
         }
     }
     UI.returnToDashboard();
+    UI.displayDashBoard();   
     return;
 }
 // Wallet features
@@ -526,15 +526,7 @@ void ConsoleUI::newWallet() {
         UI.walletManagementMenu();
         return;
     }
-    cout << "Enter wallet balance: ";
-    long long amount{};
-    while (!(std::cin >> amount) || amount <= 0) { // NEW: chặn nhập sai số tiền
-        std::cin.clear();
-        std::cin.ignore(1000, '\n');
-        std::cout << RED << "Invalid amount, please retry: " << RESET;
-    }
-
-    if (WM.addWallet(wallet_name, amount)) std::cout << GREEN << "Wallet added successfully!" << RESET << '\n';
+    if (WM.addWallet(wallet_name)) std::cout << GREEN << "Wallet added successfully!" << RESET << '\n';
     else std::cout << RED << "Error: please try again!" << RESET << '\n'; 
     UI.returnToDashboard();
     return;
@@ -709,7 +701,7 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
             int result = CM.deleteCategory(chosenId, type);
             if (result > 0) {
                 std::cerr << "There are " << result << " monthly transactions attached to " << chosenName << ".\n"
-                          << "Do you still want to delete this wallet? (YES/...): ";
+                          << "Do you still want to delete this category? (YES/...): ";
                 std::string confirmMessage{};
                 std::cin.ignore(1000, '\n'); 
                 std::getline(std::cin, confirmMessage);
@@ -717,7 +709,7 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
                     result = CM.deleteCategory(chosenId, type, true);
                 }
                 else {
-                    std::cout << "Cancelled. Wallet kept." << '\n';
+                    std::cout << "Cancelled. Category kept." << '\n';
                     break;
                 }
             }
@@ -1083,7 +1075,7 @@ void ConsoleUI::walletBasedStatistics() {
     long long totalIncome = 0;
     long long totalExpense = 0;
     ST.calculateTotalTransactionWallet(incomeList, selectedWallet, startDate, endDate, totalIncome);
-    ST.calculateTotalTransaction(expenseList, startDate, endDate, totalExpense);
+    ST.calculateTotalTransactionWallet(expenseList, selectedWallet, startDate, endDate, totalExpense);
  
     long long netBalance = totalIncome - totalExpense;
  
