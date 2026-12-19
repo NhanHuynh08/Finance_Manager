@@ -1053,9 +1053,10 @@ void ConsoleUI::timeBasedStatistics() {
     UI.clearScreen();
     DynamicArray<Transaction> income_list;
     DynamicArray<Transaction> expense_list;
- 
+    DynamicArray<Wallet> wallet_list;
     TM.getAllTransaction(income_list, 1); // type 1: Income
     TM.getAllTransaction(expense_list, 0); // type 0: Expense
+    WM.getAllWallet(wallet_list);
     std::string title = "TIME-BASED STATISTICS";
     printTitle(title);
  
@@ -1076,8 +1077,10 @@ void ConsoleUI::timeBasedStatistics() {
     long long totalExpense = 0;
  
     // Calculate total income within the selected period
-    ST.calculateTotalTransaction(income_list, startDate, endDate, totalIncome);
-    ST.calculateTotalTransaction(expense_list, startDate, endDate, totalExpense);
+    for (int i = 0; i < wallet_list.size(); i++) {
+        ST.calculateTotalTransactionWallet(income_list, wallet_list[i], startDate, endDate, totalIncome);
+        ST.calculateTotalTransactionWallet(expense_list, wallet_list[i], startDate, endDate, totalExpense);
+    }
 
     long long netBalance = totalIncome - totalExpense;
     std::cout << '\n';
@@ -1113,39 +1116,60 @@ void ConsoleUI::timeBasedStatistics() {
 // Wallet-based Statistics
 void ConsoleUI::walletBasedStatistics() {
     UI.clearScreen();
- 
+
     std::string title = "WALLET-BASED STATISTICS";
     printTitle(title);
- 
+
     DynamicArray<Wallet> walletList;
     WM.getAllWallet(walletList);
- 
+
     if (walletList.size() == 0) {
-        std::cout << "No wallet available!\n";
+        std::cout << RED << "Warning: No wallet available!" << RESET << "\n";
+        UI.returnToDashboard();
         return;
     }
- 
+
     printWalletList(walletList);
- 
+    std::cout << std::string(width, '-') << '\n';
+
+    DynamicArray<int> selected;
     int choice{};
- 
-    std::cout << "Select a wallet: ";
- 
+
     while (true) {
-        if (std::cin >> choice &&
-            choice > 0 &&
-            choice <= walletList.size()) {
-            break;
+        std::cout << "Select a wallet (0 to finish): ";
+        if (!(std::cin >> choice)) {              
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << RED << "Invalid input, please retry.\n" << RESET;
+            continue;
         }
- 
-        std::cin.clear();
-        std::cin.ignore(1000, '\n');
- 
-        std::cout << RED << "Invalid choice, please retry: " << RESET;
+
+        if (choice == 0) {
+            if (selected.size() == 0) {              // chưa chọn ví nào -> hủy
+                UI.statisticsMenu();
+                return;
+            }
+            break;                                   // đã chọn >= 1 ví -> sang nhập ngày
+        }
+
+        if (choice < 0 || choice > walletList.size()) {
+            std::cout << RED << "Invalid index, please retry.\n" << RESET;
+            continue;
+        }
+
+        bool duplicated = false;
+        for (int i = 0; i < selected.size(); i++) {
+            if (selected[i] == choice) { duplicated = true; break; }
+        }
+        if (duplicated) {
+            std::cout << RED << "Wallet already selected, please choose another.\n" << RESET;
+            continue;
+        }
+
+        selected.push_back(choice);
+        std::cout << GREEN << "Added: " << walletList[choice - 1].name << RESET << '\n';
     }
- 
-    Wallet selectedWallet = walletList[choice - 1];
- 
+
     Date startDate, endDate;
 
     while (true) {
@@ -1153,7 +1177,7 @@ void ConsoleUI::walletBasedStatistics() {
         UI.inputDate(startDate);
         std::cout << "Enter end date (dd mm yyyy): ";
         UI.inputDate(endDate);
-        if (ST.dateToInt(startDate) <= ST.dateToInt(endDate)) 
+        if (ST.dateToInt(startDate) <= ST.dateToInt(endDate))
             break;
         else
             std::cout << RED << "Invalid date range! Try again" << RESET << '\n';
@@ -1163,39 +1187,61 @@ void ConsoleUI::walletBasedStatistics() {
     DynamicArray<Transaction> expenseList;
     TM.getAllTransaction(incomeList, 1);
     TM.getAllTransaction(expenseList, 0);
- 
-    long long totalIncome = 0;
-    long long totalExpense = 0;
-    ST.calculateTotalTransactionWallet(incomeList, selectedWallet, startDate, endDate, totalIncome);
-    ST.calculateTotalTransactionWallet(expenseList, selectedWallet, startDate, endDate, totalExpense);
- 
-    long long netBalance = totalIncome - totalExpense;
- 
-    const int labelW = 15;                       // độ dài "Total Income : "
-    const int numW   = (int)width - labelW - 4;  // 4 = độ dài " VND"
- 
+
+    const int wNo = 4, wName = 16, wAmt = 14;
+    const int widths[] = {wNo, wName, wAmt, wAmt, wAmt};
+    const int wTitle[1] = {wNo + wName + 3 * wAmt + 12};  
+
     std::cout << '\n';
-    
     printBanner("WALLET SUMMARY", width);
- 
-    std::cout << "Wallet: " << selectedWallet.name << '\n';
- 
     std::cout << "Period: ";
     startDate.displayDate();
     std::cout << " - ";
     endDate.displayDate();
-    std::cout << '\n' << std::string(width, '-') << '\n';
- 
-    std::cout << "Total Income : " << GREEN << std::setw(numW) << formatMoney(totalIncome) << " VND" << RESET << '\n';
-    std::cout << "Total Expense: " << RED   << std::setw(numW) << formatMoney(totalExpense) << " VND" << RESET << '\n';
- 
-    std::cout << std::string(width, '-') << '\n';
- 
-    std::cout << "Net Balance  : " << (netBalance >= 0 ? GREEN : RED)
-              << std::setw(numW) << formatMoney(netBalance) << " VND" << RESET << '\n';
- 
-    std::cout << CYAN << std::string(width, '=') << RESET << '\n';
- 
+    std::cout << " (VND)\n";
+
+    printSep(widths, 5);
+    std::cout << "| " << std::left  << std::setw(wNo)   << "No"
+              << " | " << std::setw(wName) << "Wallet"
+              << " | " << std::right << std::setw(wAmt) << "Income"
+              << " | " << std::setw(wAmt) << "Expense"
+              << " | " << std::setw(wAmt) << "Net" << " |\n";
+    printSep(widths, 5);
+
+    long long totalIncome = 0;
+    long long totalExpense = 0;
+
+    for (int i = 0; i < selected.size(); i++) {
+        Wallet& w = walletList[selected[i] - 1];
+
+        long long inc = 0, exp = 0;                       // mỗi ví bắt đầu từ 0
+        ST.calculateTotalTransactionWallet(incomeList, w, startDate, endDate, inc);
+        ST.calculateTotalTransactionWallet(expenseList, w, startDate, endDate, exp);
+        long long net = inc - exp;
+
+        totalIncome += inc;
+        totalExpense += exp;
+
+        std::cout << "| " << std::left << std::setw(wNo) << i + 1
+                  << " | " << std::left << std::setw(wName) << cut(w.name, wName)
+                  << " | " << GREEN << std::right << std::setw(wAmt) << formatMoney(inc) << RESET
+                  << " | " << RED   << std::right << std::setw(wAmt) << formatMoney(exp) << RESET
+                  << " | " << (net >= 0 ? GREEN : RED)
+                  << std::right << std::setw(wAmt) << formatMoney(net) << RESET << " |\n";
+    }
+
+    printSep(widths, 5);
+
+    long long netBalance = totalIncome - totalExpense;
+
+    std::cout << "| " << BOLD << std::left << std::setw(wNo + wName + 3) << "TOTAL" << RESET
+              << " | " << GREEN << BOLD << std::right << std::setw(wAmt) << formatMoney(totalIncome) << RESET
+              << " | " << RED   << BOLD << std::right << std::setw(wAmt) << formatMoney(totalExpense) << RESET
+              << " | " << (netBalance >= 0 ? GREEN : RED) << BOLD
+              << std::right << std::setw(wAmt) << formatMoney(netBalance) << RESET << " |\n";
+    printSep(widths, 5);
+    std::cout << std::left;   // trả căn lề về mặc định
+
     std::cerr << "Press any key to return to dashboard ";
     char c;
     std::cin.ignore();

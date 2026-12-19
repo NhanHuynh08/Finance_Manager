@@ -29,18 +29,6 @@ void Statistics::calculateTotalTransactionWallet(DynamicArray<Transaction> &List
     return;
 }
 
-void Statistics::calculateTotalTransaction(DynamicArray<Transaction> &List, Date startDate, Date endDate, long long &total){
-    int start = dateToInt(startDate);
-    int end = dateToInt(endDate);
-    for (int i = 0; i < List.size(); i++) {
-        int transactionDate = dateToInt(List[i].date);
-        if (transactionDate >= start && transactionDate <= end) {
-            total += List[i].amount;
-        }
-    }
-    return;
-}
-
 void Statistics::calculateYearlySummary(int year, const DynamicArray<Transaction> &incomeList, const DynamicArray<Transaction> &expenseList, long long &yearIncome, long long &yearExpense) {
     yearIncome = 0;
     yearExpense = 0;
