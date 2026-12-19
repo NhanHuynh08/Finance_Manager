@@ -518,16 +518,33 @@ void ConsoleUI::deleteRecurringTransaction(int type) {
 }
 // Wallet features
 void ConsoleUI::newWallet() {
+    using namespace std;
     std::string wallet_name{};
-    std::cout << "Enter new wallet name (or 0 to cancel): ";
-    std::cin.ignore(100, '\n');
-    std::getline(std::cin, wallet_name);
-    if (wallet_name == "0") {
-        UI.walletManagementMenu();
-        return;
+    long long balance{};
+    cin.ignore(100, '\n');
+    while (true) {
+        cout << "Enter new wallet name (or 0 to cancel): ";
+        getline(cin, wallet_name);
+        wallet_name = normalize(wallet_name);
+        if (wallet_name == "0") {
+            UI.walletManagementMenu();
+            return;
+        }
+        if (wallet_name.empty())
+            cout << RED << "Error: wallet name can't be empty! Try again." << RESET << '\n';
+        else if (WM.isDuplicateName(wallet_name))
+            cout << RED << "Error: this wallet name already exists! Try again." << RESET << '\n';
+        else
+            break;   // tên hợp lệ thì thoát vòng lặp
     }
-    if (WM.addWallet(wallet_name)) std::cout << GREEN << "Wallet added successfully!" << RESET << '\n';
-    else std::cout << RED << "Error: please try again!" << RESET << '\n'; 
+    cout << "Enter wallet balance: ";
+    while (!(cin >> balance) || balance < 0) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << RED << "Invalid amount, please retry: " << RESET;
+    }
+    if (WM.addWallet(wallet_name, balance)) cout << GREEN << "Wallet added successfully!" << RESET << '\n';
+    else cout << RED << "Error: please try again!" << RESET << '\n';
     UI.returnToDashboard();
     return;
 }
@@ -628,34 +645,43 @@ void ConsoleUI::deleteWallet(DynamicArray<Wallet>& wallet_list) {
 }
 void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
     int choice{};
- 
     if (wallet_list.size() == 0){
         std::cout << RED << "Warning: The wallet list is empty!" << RESET << "\n";
         UI.returnToDashboard();
         return;
     }
- 
-    std::cout << "Enter wallet index to rename: ";
+    std::cout << "Enter wallet index to rename (or 0 to cancel): ";
     while (true) {
-        if (!(std::cin >> choice)) {
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-            std::cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
-        if (choice <= wallet_list.size() && choice > 0) {
-            string new_name;
-            std::cin.ignore(100, '\n');
-            std::cout << "Rename " << wallet_list[choice-1].name << " to: ";
-            std::getline(std::cin, new_name);
-            WM.renameWallet(wallet_list[choice-1].id, new_name);
-            std::cout << GREEN << "Renamed to: " << new_name << RESET << '\n'; // NEW (thay cho dòng debug cũ)
-            break;
-        }
-        else {
-            std::cout << RED << "Invalid index, please retry: " << RESET;
-        }
+        if (std::cin >> choice && choice >= 0 && choice <= wallet_list.size()) break;
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << RED << "Invalid index, please retry: " << RESET;
     }
+    if (choice == 0) {
+        UI.walletManagementMenu();
+        return;
+    }
+    std::string new_name;
+    std::cin.ignore(100, '\n');
+    while (true) {
+        std::cout << "Rename " << wallet_list[choice-1].name << " to (or 0 to cancel): ";
+        std::getline(std::cin, new_name);
+        new_name = normalize(new_name);
+        if (new_name == "0") {
+            UI.walletManagementMenu();
+            return;
+        }
+        if (new_name.empty())
+            std::cout << RED << "Error: wallet name can't be empty! Try again." << RESET << '\n';
+        else if (WM.isDuplicateName(new_name))
+            std::cout << RED << "Error: this wallet name already exists! Try again." << RESET << '\n';
+        else
+            break;
+    }
+    if (WM.renameWallet(wallet_list[choice-1].id, new_name))
+        std::cout << GREEN << "Renamed to: " << new_name << RESET << '\n';
+    else
+        std::cout << RED << "Rename unsuccessfully." << RESET << '\n';
     UI.returnToDashboard();
     return;
 }
@@ -663,24 +689,39 @@ void ConsoleUI::renameWallet(DynamicArray<Wallet>& wallet_list) {
 void ConsoleUI::newCategory(int type) {
     std::string category_name{};
     std::string category_type = (type==1) ? "income source" : "expense category";
-    std::cout << "Enter new " << category_type << " name: ";
     std::cin.ignore(100, '\n');
-    std::getline(std::cin, category_name);
-    CM.addCategory(category_name, type);
-    std::cout << GREEN << "Added successfully!" << RESET << '\n'; // NEW
+    while (true) {
+        std::cout << "Enter new " << category_type << " name (or 0 to cancel): ";
+        std::getline(std::cin, category_name);
+        category_name = normalize(category_name);
+        if (category_name == "0") {
+            UI.categoryManagementMenu(type);
+            return;
+        }
+        if (category_name.empty())
+            std::cout << RED << "Error: name can't be empty! Try again." << RESET << '\n';
+        else if (CM.isDuplicateName(category_name, type))
+            std::cout << RED << "Error: this name already exists! Try again." << RESET << '\n';
+        else
+            break;
+    }
+    if (CM.addCategory(category_name, type))
+        std::cout << GREEN << "Added successfully!" << RESET << '\n';
+    else
+        std::cout << RED << "Error: please try again!" << RESET << '\n';
     UI.returnToDashboard();
     return;
 }
  
 void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) {
     int choice{};
- 
+
     if (category_list.size() == 0){
         std::cout << RED << "Warning: The category list is empty!" << RESET << "\n";
         UI.returnToDashboard();
         return;
     }
- 
+
     std::string category_type = (type==1) ? "income source" : "expense category";
     std::cout << "Enter " << category_type << " index to delete (or 0 to cancel): ";
     while (true) {
@@ -692,7 +733,9 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
             continue;
         }
         if (choice == 0) {
-            UI.categoryManagementMenu(type);
+            std::cout << "Cancelled.\n";
+            UI.returnToDashboard();
+            return;
         }
         // valid input
         if (choice <= category_list.size() && choice > 0) {
@@ -703,7 +746,7 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
                 std::cerr << "There are " << result << " monthly transactions attached to " << chosenName << ".\n"
                           << "Do you still want to delete this category? (YES/...): ";
                 std::string confirmMessage{};
-                std::cin.ignore(1000, '\n'); 
+                std::cin.ignore(1000, '\n');
                 std::getline(std::cin, confirmMessage);
                 if (confirmMessage == "YES") {
                     result = CM.deleteCategory(chosenId, type, true);
@@ -715,7 +758,7 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
             }
             if (result == 0)
                 std::cout << GREEN << "Category deleted successfully!" << RESET << '\n';
-            else 
+            else
                 std::cout << RED << "Error: Cannot delete category, please try again later!" << RESET << '\n';
             break;
         }
@@ -730,37 +773,44 @@ void ConsoleUI::deleteCategory(DynamicArray<Category>& category_list, int type) 
  
 void ConsoleUI::renameCategory(DynamicArray<Category>& category_list, int type) {
     int choice{};
- 
     if (category_list.size() == 0){
         std::cout << RED << "Warning: The category list is empty!" << RESET << "\n";
         UI.returnToDashboard();
         return;
     }
- 
     std::string category_type = (type==1) ? "income source" : "expense category";
-    std::cout << "Enter " << category_type << " index to rename: ";
+    std::cout << "Enter " << category_type << " index to rename (or 0 to cancel): ";
     while (true) {
-        if (!(std::cin >> choice)) {
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-            std::cout << RED << "Invalid index, please retry: " << RESET;
-            continue;
-        }
-        if (choice <= category_list.size() && choice > 0) {
-            std::string new_name;
-            std::cout << "Enter " << category_list[choice-1].name << " new name: ";
-            std::cin.ignore(100, '\n');
-            std::getline(std::cin, new_name);
-            if (CM.renameCategory(category_list[choice-1].id, new_name, type))
-                std::cout << GREEN << "Renamed successfully!" << RESET << '\n';
-            else 
-                std::cout << RED << "Rename unsuccessfully." << RESET << '\n';
-            break;
-        }
-        else {
-            std::cout << RED << "Invalid index, please retry: " << RESET;
-        }
+        if (std::cin >> choice && choice >= 0 && choice <= category_list.size()) break;
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        std::cout << RED << "Invalid index, please retry: " << RESET;
     }
+    if (choice == 0) {
+        UI.categoryManagementMenu(type);
+        return;
+    }
+    std::string new_name;
+    std::cin.ignore(100, '\n');
+    while (true) {
+        std::cout << "Enter " << category_list[choice-1].name << " new name (or 0 to cancel): ";
+        std::getline(std::cin, new_name);
+        new_name = normalize(new_name);
+        if (new_name == "0") {
+            UI.categoryManagementMenu(type);
+            return;
+        }
+        if (new_name.empty())
+            std::cout << RED << "Error: name can't be empty! Try again." << RESET << '\n';
+        else if (CM.isDuplicateName(new_name, type))
+            std::cout << RED << "Error: this name already exists! Try again." << RESET << '\n';
+        else
+            break;
+    }
+    if (CM.renameCategory(category_list[choice-1].id, new_name, type))
+        std::cout << GREEN << "Renamed successfully!" << RESET << '\n';
+    else
+        std::cout << RED << "Rename unsuccessfully." << RESET << '\n';
     UI.returnToDashboard();
     return;
 }

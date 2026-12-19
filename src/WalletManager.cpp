@@ -32,8 +32,8 @@ WalletManager::WalletManager() { // load data to WalletManager each call (run ap
     loadWallets(); 
     if (isFirstTime){ 
         isFirstTime=false;
-        addWallet("MB Bank");  // auto having this pointer 
-        addWallet("Physical wallet");   
+        addWallet("MB Bank",0);  // auto having this pointer 
+        addWallet("Physical wallet",0);   
     }
 }
 
@@ -49,10 +49,8 @@ WalletManager::~WalletManager(){
 }
 
 
-bool WalletManager::addWallet(const string& name){ 
-    if (name.empty()){ 
-        return false; 
-    }
+bool WalletManager::addWallet(const string& name,const long long& balance){ 
+    if (name.empty() || balance < 0 || isDuplicateName(name)) return false;
     Wallet w; 
     w.name = name; 
     w.id = "WAL"; 
@@ -61,7 +59,7 @@ bool WalletManager::addWallet(const string& name){
         num = "0" + num; 
     }
     w.id += num; 
-    w.balance = 0; 
+    w.balance = balance; 
     WalletData.push_back(w); 
     saveWallets(); 
     return true; 
@@ -138,4 +136,9 @@ bool WalletManager::getAllWallet(DynamicArray<Wallet>& wallets){
         wallets.push_back(WalletData[i]); 
     }
     return true;
+}
+bool WalletManager::isDuplicateName(const string& name) {
+    for (int i = 0; i < WalletData.size(); i++)
+        if (WalletData[i].name == name) return true;
+    return false;
 }

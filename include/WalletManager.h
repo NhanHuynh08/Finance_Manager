@@ -28,7 +28,7 @@ public:
 
     string getNameByID(const string& id); 
     // Add a new wallet
-    bool addWallet(const string& name);
+    bool addWallet(const string& name,const long long& balance);
 
     // Delete a wallet
     // return -1 if balance>0
@@ -44,5 +44,6 @@ public:
     long long getBalance(const string& wallet_id); //-1 if wallet_id doesn't exist
     // Query all wallets
     bool getAllWallet(DynamicArray<Wallet>& wallets);
+    bool isDuplicateName(const string& name);
 };
 inline WalletManager WM;

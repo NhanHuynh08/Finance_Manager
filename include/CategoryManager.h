@@ -60,5 +60,6 @@ public:
     bool updateCategory(const string& id, const long long amount, const int type);
     // Query all categories of a specific type (expense or income) up to date (store results in variable categories)
     bool getAllCategories(DynamicArray<Category>& categories_public, const int type);
+    bool isDuplicateName(const string& name, int type);
 };
 inline CategoryManager CM;

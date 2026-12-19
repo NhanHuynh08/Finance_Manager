@@ -83,11 +83,12 @@ int CategoryManager::findIndex(const string& id, int type) {
 }
 
 bool CategoryManager::addCategory(const string& name, const int type) {
+    if (name.empty() || isDuplicateName(name, type)) return false;
     string id = generateID(type);
     auto& list = (type == 0) ? EXPcategories : INCcategories;
-    if (isDuplicateID(id, type)) return false;   
+    if (isDuplicateID(id, type)) return false;
     list.push_back(Category(id, name, type));
-    saveCategory(); 
+    saveCategory();
     return true;
 }
 
@@ -150,4 +151,14 @@ bool CategoryManager::getAllCategories(DynamicArray<Category>& categories_public
         }
     }
     return true;
+}
+bool CategoryManager::isDuplicateName(const string& name, int type) {
+    if (type == 0) {
+        for (int i = 0; i < EXPcategories.size(); i++)
+            if (EXPcategories[i].name == name) return true;
+    } else {
+        for (int i = 0; i < INCcategories.size(); i++)
+            if (INCcategories[i].name == name) return true;
+    }
+    return false;
 }

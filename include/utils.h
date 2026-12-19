@@ -102,3 +102,15 @@ class DynamicArray {
         data=new T[capacity];
     }
 }; //Huynh Nghia Nhan
+inline std::string normalize(const std::string& s) {
+    std::string result;
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == ' ') {
+            if (!result.empty() && result.back() != ' ') result += ' ';
+        } else {
+            result += s[i];
+        }
+    }
+    if (!result.empty() && result.back() == ' ') result.pop_back();
+    return result;
+}
