@@ -15,7 +15,7 @@ private:
     void printTitle(std::string& title);
     void printWalletList(DynamicArray<Wallet>& wallet_list);
     void printCategoryList(DynamicArray<Category>& category_list);
-    void printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list);
+    void printRecurringTransaction(int type, DynamicArray<Month_Transaction>& monthly_transaction_list);
 
     void inputDate(Date& date);
 

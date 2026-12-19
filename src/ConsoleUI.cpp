@@ -324,7 +324,7 @@ void ConsoleUI::transactionHistory(int type) {
 }
  
 // Recurring transaction features
-void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction> monthly_transaction_list){
+void ConsoleUI::printRecurringTransaction(int type, DynamicArray<Month_Transaction>& monthly_transaction_list){
     const int wNo = 4, wDate = 10, wAmt = 26, wNote = 30;
     const int wTitle[1] = {wNo + wDate + wAmt + wNote + 9};
     const int width[4] = {wNo, wDate, wAmt, wNote};
@@ -396,27 +396,27 @@ void ConsoleUI::addRecurringTransaction(int type) {
                 std::cout << RED << "Invalid date! Try again!" << RESET << "\n";
             }
         }
- 
+        cin.clear(); 
+        std::cin.ignore(1000, '\n');  
         while (true){
-            std::cout << "Enter end date (dd mm yyyy): ";
-            if (!(std::cin >> end.day >> end.month >> end.year)) {
-                std::cin.clear();
-                std::cin.ignore(1000, '\n');
-                std::cout << RED << "Invalid date! Try again!" << RESET << "\n";
-                continue;
+            std::cout << "Enter end date (dd mm yyyy, leave empty for no end date): ";
+            string line;
+            std::getline(std::cin, line); 
+            auto space = line.find_first_not_of(" \t\r"); 
+            if (space == std::string::npos){ 
+                end = Date{1,1,1}; 
+                break; 
             }
-            if (end.isValidDate()){
-                break;
+            std::stringstream end_date(line); 
+            string inValid_characters{}; 
+            if ((end_date >> end.day >> end.month >> end.year) && !(end_date >> inValid_characters) && end.isValidDate()){ 
+                break; 
             }
-            else {
-                std::cout << RED << "Invalid date! Try again!" << RESET << "\n";
-            }
+            std::cout << RED << "Invalid date! Try again!" << RESET << "\n";
         }
 
-        if (ST.dateToInt(begin) <= ST.dateToInt(end)) break;
-        else {
-            std::cout << RED << "Invalid date range! Try again" << RESET << "\n";
-        }
+        if (end.year == 1 || ST.dateToInt(begin) <= ST.dateToInt(end)) break;
+        std::cout << RED << "Invalid date range! Try again" << RESET << "\n";
     }
  
     printWalletList(wallet_list);
